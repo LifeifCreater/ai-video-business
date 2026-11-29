@@ -464,3 +464,11 @@ main `f5c5266e0ecb5a4922480d5e2a898cdb76166dd7` の `business/`、`planning/`、
 - 本企画は内部レビュー上の推奨であり、本人承認ではない
 
 企画1件は未承認。オーナー判断は `PLAN-20261129-001` の `採用 / 修正 / 保留 / 却下`。原稿作成、HTML化、公開、投稿は行っていない。
+
+### オーナー承認記録（2026-11-29）
+
+- 対象: `PLAN-20261129-001` のみ。オーナーが採用を明示
+- 承認者: `LifeifCreater`、承認日: `2026-11-29`（Asia/Tokyo）
+- 対象: [PR #105](https://github.com/LifeifCreater/ai-video-business/pull/105) の企画書。採用企画は `planning/approved/PLAN-20261129-001-ai-video-quote-generation-variants.md`
+- 原稿、HTML、公開・投稿・予約、料金・契約条件の変更は今回の承認対象外。既存自動化の開始条件と個別承認ゲートを維持
+- X・noteの一時除外を維持。他7候補の状態は変更しない
