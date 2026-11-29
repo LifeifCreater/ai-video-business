@@ -131,11 +131,11 @@
       "workflowType": "nightly_production",
       "sourceId": "PLAN-20261129-001",
       "acquiredAt": "2026-11-30T02:02:00+09:00",
-      "heartbeatAt": "2026-11-30T02:02:00+09:00",
+      "heartbeatAt": "2026-11-30T02:18:00+09:00",
       "expiresAt": "2026-11-30T05:02:00+09:00",
-      "state": "active",
+      "state": "released",
       "branch": "writing/WR-20261129-001",
-      "pullRequestUrl": null,
+      "pullRequestUrl": "https://github.com/LifeifCreater/ai-video-business/pull/107",
       "reviewRequired": true
     }
   ]
