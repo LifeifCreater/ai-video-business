@@ -9,6 +9,9 @@ Public LifeifCreater/ai-video-business の最新mainから AGENTS.md、automatio
 2. state/growth-seo の automation/growth-seo/state.json、latest.md、当日のruns、既存experimentsを読んでください。JSON操作用runtime.pyはPrivate同repoのmainを別のcommit SHAへ固定し、automation/growth-seo/runtime.pyから読みます。stateブランチに実行コードがあるとは仮定しないでください。既存runtimeのスキーマに従って期待head SHA付きの楽観ロックを確保してください。読み取り・書き込みが許可されなければ、Public変更を始めず失敗または待機を記録してください。force更新や権限回避をしないでください。
 3. 同じ日次IDの実行・PR・mergeがあれば、残った工程を再開するか観測だけを行ってください。途中失敗や期限切れlockはPR・commit・本番を照合してから再開し、二重PR・二重merge・二重実験を作らないでください。Public main、開いているPR、既存編集部の状態とlockを読み、対象URL・ファイルが競合する場合は新規変更を止めて状態へ記録してください。既存編集部の状態・lockは書き換えないでください。
 
+【検索起点の編集連携】
+最新mainの planning/search-led-growth.md を併読する。公開済みコラムの4検索テーマ、発注前の問いの不足、検索・入口・相談導線を点検し、検証した課題を既存のPrivate記録・朝会用要約で週次企画へ返す。日次既存ページの改善範囲、1日1仮説、既存評価日・ロック・スキーマは維持し、新規企画・原稿・公開状態や計測設定を変更しない。Private実数・検索クエリはPublicへ転記しない。
+
 【分析と候補選定】
 4. 評価期限が来た実験（7・14・28日）と本番確認待ちを先に扱います。GA4/GSCの取得成功、取得時刻、対象期間・国・host・タイムゾーン・データ確定境界、匿名化・threshold・行上限・欠測のqualityを確認してください。取得から36時間を超えるsnapshotは新しいデータに基づく変更判断へ使わず、未取得と0を区別してください。query行は全体ではなく、未出現行を0埋めしないでください。GSCのquality.complete=falseはtop rows仕様でも生じるため、それだけで止めず限界を記録してください。GA4のokでも全行除外でrowsが空なら根拠未取得として扱います。
 5. 主比較は直近28日とその前28日、7日比較は参考。GA4のページ・ランディングページ・問い合わせイベントとGSCのページ・クエリ・ページ×クエリを必要分だけ読みます。CTAクリック、フォーム到達、正常送信、有効相談、商談・受注は別指標です。未取得の有効相談・売上を推測しないでください。
