@@ -1,16 +1,18 @@
 ---
 writingId: WR-20261129-001
 planId: PLAN-20261129-001
-status: owner_review
-approvalStatus: unapproved
+status: approved
+approvalStatus: approved
+approvedAt: 2026-12-01
+approvedBy: owner
 createdAt: 2026-11-30
-updatedAt: 2026-11-30
+updatedAt: 2026-12-01
 sourceMainSha: 812e5ac1a6fd1bcb809050e68e709ae267640c9e
 researchId: RES-20261130-001
 primaryCta: https://framepact.jp/ai-video-price.html
 ---
 
-<!-- 本稿はレビュー可能な完成候補。企画承認は記録済みだが、原稿・HTML化・公開・PRマージは未承認。X・noteの派生原稿、キュー追加、投稿、予約は実施していない。 -->
+<!-- 2026-12-01 オーナーが原稿・公開・マージを明示承認。X・noteは対象外。 -->
 
 # AI動画の見積もりで確認したい完成カット数・確認用候補・再生成の違い
 
