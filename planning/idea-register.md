@@ -482,7 +482,7 @@ main `f5c5266e0ecb5a4922480d5e2a898cdb76166dd7` の `business/`、`planning/`、
 | 企画ID / 候補 | 公開根拠 | FRAMEPACTとの関係 | 実務課題 | 問い合わせへの近さ | CTA / 判断 |
 |---|---|---|---|---|---|
 | `PLAN-20261207-001` 研修動画を外注する前の資料・画面・確認担当 | Google Workspace Updates 2026-11-20 | 高 | 高 | 高 | 研修・教育動画 / 推奨1 |
-| `PLAN-20261207-002` 採用動画の事実・社員素材・AI映像の使い分け | 厚生労働省の現行案内・2024-04-01施行資料 | 高 | 高 | 高 | 採用動画 / 推奨2 |
+| `PLAN-20261207-002` 採用動画の事実・社員素材・AI映像の使い分け | 厚生労働省の2022年・2024年改正公式案内 | 高 | 高 | 高 | 採用動画 / 推奨2 |
 | AI動画制作は何日かかるか、発注から納品までの期間と確認工程 | FRAMEPACTサービス正本 | 高 | 高 | 高 | 保留。直近公開の見積もり記事と料金導線が続くため、次週以降に再評価 |
 | AI動画の見積総額を左右する項目 | FRAMEPACTサービス正本 | 高 | 高 | 高 | 見送り。直近公開の`ai-video-quote-generation-variants.html`と検索意図・CTAが近い |
 | 企業PR動画のブランド素材・承認ワークフロー | 2026-11の公式ツール更新 | 高 | 高 | 中〜高 | 見送り。`PLAN-20261011-001`と`PLAN-20261018-002`に重複 |
@@ -496,10 +496,10 @@ main `f5c5266e0ecb5a4922480d5e2a898cdb76166dd7` の `business/`、`planning/`、
 
 - Google Workspace Updates（2026-11-20）  
   https://workspaceupdates.googleblog.com/2026/11/google-vids-now-lets-you-reuse-your-media-in-video-generation.html
-- 厚生労働省「求人情報・求職者情報を提供する事業者に関するルール」（2022-10-01施行対応、確認時点の現行案内）  
-  https://www.hellowork.mhlw.go.jp/enterprise/laborlaw.html
-- 厚生労働省「令和6年4月1日施行 改正職業安定法施行規則」  
-  https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/haken-shoukai/r0604anteisokukaisei1_00006.html
+- 厚生労働省「令和４年職業安定法の改正について」（2022-10-01施行。公式ページ上の公開日は明示未確認）  
+  https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000172497_00003.html
+- 厚生労働省「令和6年4月1日より、募集時等に明示すべき事項が追加されます」（2024-04-01施行。公式ページ上の公開日は明示未確認）  
+  https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/haken-shoukai/r0604anteisokukaisei1.html
 
 アクセスできた日付付き公式一次情報と、承認済みのFRAMEPACT正本だけを採用した。第三者情報、日付不明の検索結果、提供元の品質・成果・普及に関する主張を、FRAMEPACTの採用実績、品質保証、応募成果、納期短縮、価格条件へ変換しない。
 
