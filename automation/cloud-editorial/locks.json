@@ -137,6 +137,19 @@
       "branch": "writing/WR-20261129-001",
       "pullRequestUrl": "https://github.com/LifeifCreater/ai-video-business/pull/107",
       "reviewRequired": false
+    },
+    {
+      "lockKey": "weekly_planning:WEEK-2026-12-07",
+      "jobId": "WEEKLY-PLANNING-WEEK-2026-12-07",
+      "workflowType": "weekly_planning",
+      "sourceId": "WEEK-2026-12-07",
+      "acquiredAt": "2026-12-06T01:03:00+09:00",
+      "heartbeatAt": "2026-12-06T01:16:00+09:00",
+      "expiresAt": "2026-12-06T04:03:00+09:00",
+      "state": "released",
+      "branch": "planning/weekly-2026-12-07",
+      "pullRequestUrl": "https://github.com/LifeifCreater/ai-video-business/pull/111",
+      "reviewRequired": false
     }
   ]
 }
