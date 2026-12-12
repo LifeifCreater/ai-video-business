@@ -42,6 +42,20 @@ try:
             assert page.evaluate("window.FramepactAnalytics.isExcluded()"), "local preview must not send analytics"
             assert page.evaluate("window.dataLayer.length") == 0
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, "horizontal overflow")
+            # The opening makes the primary inquiry and existing service destinations explicit.
+            assert "企業向けAI動画制作" in page.locator("#title-0").inner_text()
+            primary = page.locator("#opening .gold-button")
+            assert primary.get_attribute("href") == page.locator(".contact-shortcut").get_attribute("href")
+            assert "無料相談" in primary.inner_text()
+            primary.scroll_into_view_if_needed()
+            assert primary.evaluate("""el => {
+                const r = el.getBoundingClientRect();
+                return r.height >= 44 && r.left >= 0 && r.right <= innerWidth &&
+                    el.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2));
+            }"""), (width, "opening inquiry action obscured")
+            assert page.locator(".opening-services-links a").count() == 4
+            assert set(page.locator(".opening-services-links a").evaluate_all("els => els.map(el => el.getAttribute('href'))")) == {"/corporate-pr-video.html", "/recruit-video.html", "/training-video.html", "/event-video.html"}
+
             for index in range(6):
                 page.locator(f'.timeline [data-go="{index}"]').click()
                 page.wait_for_timeout(80)

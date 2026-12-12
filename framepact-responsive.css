@@ -73,3 +73,23 @@ body { overflow-wrap: anywhere; }
   .cinema { min-height: 0; }
   .cinema > main { margin-top: 8px; margin-bottom: 8px; }
 }
+
+/* Conversion-first service landing pages: improve touch targets without changing destinations. */
+.page-hero-inner .page-hero-actions .btn{min-height:50px;line-height:1.5;white-space:normal;border-radius:10px}
+.page-hero-inner .page-hero-actions .btn--primary{box-shadow:0 8px 28px -14px #fdc44b99}
+.page-hero-inner .page-hero-sub{line-height:1.8}
+.page-hero-inner .consultation-help{color:#e2dfd5;font-size:.9rem;line-height:1.65;margin:12px 0 20px;max-width:42rem}
+.page-hero-inner .consultation-help strong{color:#fff;font-weight:600}
+.contact-section .contact-actions .btn{min-height:50px;border-radius:10px;line-height:1.5}
+.floating-cta .btn{min-height:44px;border-radius:10px}
+:where(.page-hero-actions,.contact-actions,.floating-cta) a:focus-visible{outline:3px solid #c58c18;outline-offset:4px}
+@media(max-width:600px){
+ .page-hero-inner .page-hero-title{line-height:1.4;letter-spacing:-.02em;overflow-wrap:anywhere}
+ .page-hero-inner .page-hero-sub{font-size:1rem;line-height:1.75}
+ .page-hero-inner .page-hero-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;width:100%;margin-top:18px}
+ .page-hero-inner .page-hero-actions .btn,.contact-section .contact-actions .btn{width:100%;max-width:100%;justify-content:center;padding-inline:16px;text-align:center}
+ .page-hero-inner .consultation-help{font-size:.82rem;margin:10px 0 16px}
+ .page-hero-inner .page-hero-points{margin-top:14px}
+ .contact-section .contact-actions{width:100%}
+}
+@media(prefers-reduced-motion:reduce){:where(.page-hero-actions,.contact-actions,.floating-cta) a{transition:none}}
