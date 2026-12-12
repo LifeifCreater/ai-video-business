@@ -70,7 +70,7 @@ class HomepageInquiryTests(unittest.TestCase):
         self.assertEqual(primary[0]["attrs"]["href"], FORM)
         self.assertEqual(primary[0]["attrs"]["target"], "_blank")
         self.assertIn("noopener", primary[0]["attrs"]["rel"].split())
-        self.assertIn("制作を相談する", primary[0]["text"])
+        self.assertIn("制作・見積もりを無料相談する", primary[0]["text"])
         self.assertIn("別タブ", primary[0]["attrs"]["aria-label"])
         self.assertTrue(any(n["attrs"].get("href") == "/ai-video-price.html" for n in links))
         self.assertIn("15万円〜（税抜）", opening["text"])
@@ -80,7 +80,8 @@ class HomepageInquiryTests(unittest.TestCase):
         scenes = [n["attrs"]["id"] for n in p.select("section") if "scene" in n["attrs"].get("class", "").split()]
         self.assertEqual(scenes, ["opening", "possibilities", "works", "human", "process", "contact"])
         self.assertEqual(len(p.select("h1")), 1)
-        self.assertEqual(p.select("h1")[0]["text"], "その想像は、フレームを超える。")
+        self.assertEqual(p.select("h1")[0]["text"], "企業向けAI動画制作を、企画から納品まで。")
+        self.assertIn("その想像は、フレームを超える。", p.select("section", id="opening")[0]["text"])
         self.assertEqual({n["attrs"]["data-go"] for n in p.nodes if "data-go" in n["attrs"]}, set("012345"))
         self.assertEqual({n["attrs"]["data-service"] for n in p.nodes if "data-service" in n["attrs"]}, set("012345"))
         self.assertTrue(p.select("button", **{"data-work": "0"}))
@@ -99,6 +100,20 @@ class HomepageInquiryTests(unittest.TestCase):
                           if n["attrs"].get("src", "").split("?", 1)[0] == "/framepact-cinema.js"]
         self.assertEqual(len(cinema_scripts), 1)
         self.assertTrue(cinema_scripts[0].startswith("/framepact-cinema.js?v="))
+
+    def test_service_page_consultation_guidance_preserves_destinations(self):
+        for filename in ["corporate-ai-video.html", "ai-video-price.html", "corporate-pr-video.html",
+                         "recruit-video.html", "training-video.html", "event-video.html", "no-material-ai-video.html"]:
+            with self.subTest(page=filename):
+                p = Page((ROOT / filename).read_text(encoding="utf-8"))
+                self.assertEqual(len(p.select("link", href="/framepact-responsive.css?v=20261031")), 1)
+                self.assertEqual(len(p.select("link", href="/framepact-consultation.css?v=20261213")), 1)
+                self.assertEqual(len(p.select("p", **{"class": "consultation-help"})), 1)
+                self.assertIn("ご相談・お見積もりは無料です。", p.select("p", **{"class": "consultation-help"})[0]["text"])
+                contact = p.select("section", id="contact")
+                self.assertEqual(len(contact), 1)
+                self.assertTrue(any(n["attrs"].get("href") == FORM for n in p.select("a")
+                                    if ("section", "contact") in n["parents"]))
 
     def test_no_javascript_fallback_has_real_destinations(self):
         links = [n for n in self.page.select("a") if ("noscript", None) in n["parents"]]
