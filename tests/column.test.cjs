@@ -3,9 +3,9 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const index=fs.readFileSync('column.html','utf8');
 const release=JSON.parse(fs.readFileSync('writing/releases/columns-20261031.json','utf8'));
 function graphs(text){return [...text.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].flatMap(m=>{const x=JSON.parse(m[1]);return x['@graph']||[x];});}
-test('all 23 article links are in HTML and initially readable without JS',()=>{
+test('all 26 article links are in HTML and initially readable without JS',()=>{
  const cards=[...index.matchAll(/<a\b[^>]*class="article-card"[^>]*>/g)].map(m=>m[0]);
- assert.equal(cards.length,23);
+ assert.equal(cards.length,26);
  cards.forEach(c=>assert.doesNotMatch(c,/\bhidden\b/));
  assert.match(index,/id="column-search"/);assert.match(index,/id="column-category"/);
  assert.match(index,/id="column-all"/);assert.match(index,/data-column-controls hidden/);
@@ -53,5 +53,23 @@ test('December 7 approved articles are discoverable with canonical metadata and 
  assert.ok(text.includes('id="contact"')); assert.equal((text.match(/class="related-card"/g)||[]).length,2);
  const ids=[...text.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
  for(const m of text.matchAll(/href="#([^"]+)"/g))assert.ok(ids.includes(m[1]),m[1]);
+ }
+});
+
+
+test('December 13 columns have matching metadata, discoverability and intact CTA',()=>{
+ for (const [stem,category,cta] of [["ai-video-production-timeline","planning","corporate-ai-video"],["corporate-pr-scene-material-matrix","planning","corporate-pr-video"],["gpt-6-3-astra-video-workflows","materials","corporate-ai-video"]]) {
+ const file=stem+'.html', text=fs.readFileSync(file,'utf8');
+ assert.ok(index.includes('data-category="'+category+'" href="/'+file+'"'));
+ assert.ok(fs.readFileSync('sitemap.xml','utf8').includes('<loc>https://framepact.jp/'+file+'</loc>'));
+ const article=graphs(text).find(x=>x['@type']==='Article');
+ assert.equal(article.datePublished,'2026-12-13');
+ assert.equal(article.headline,text.match(/<h1[^>]*>([^<]+)<\/h1>/)[1]);
+ assert.equal((text.match(/<h1\b/g)||[]).length,1);
+ assert.ok(text.includes('href="/'+cta+'.html"'));
+ assert.ok(text.includes('id="contact"'));assert.equal((text.match(/class="related-card"/g)||[]).length,2);
+ const ids=[...text.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
+ for(const m of text.matchAll(/href="#([^"]+)"/g))assert.ok(ids.includes(m[1]),m[1]);
+ assert.doesNotMatch(text,/編集管理メモ|原稿管理情報|writing\/inbox/);
  }
 });
