@@ -11,11 +11,11 @@
       "status": "waiting_owner",
       "result": "draft_pr_created",
       "branch": "planning/weekly-2026-12-14",
-      "commitSha": "49159efb7baf088085e175a5c8c437025daa96b2",
+      "commitSha": "c07bbf7a34478082dc18178924487be7ee9d0382",
       "pullRequestNumber": 113,
       "pullRequestUrl": "https://github.com/LifeifCreater/ai-video-business/pull/113",
-      "pullRequestState": "open",
-      "draft": true,
+      "pullRequestState": "merged",
+      "draft": false,
       "errorCode": null
     },
     {
