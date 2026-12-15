@@ -228,6 +228,8 @@ dialog::backdrop{background:#050607d9;backdrop-filter:blur(10px)}
   .eyebrow{font-size:13px;gap:12px;margin-bottom:12px}
   .eyebrow::before{width:30px}
   .intro{font-size:16px;margin-top:17px;line-height:1.76;max-width:24em}
+  .intro span{display:inline-block;max-width:100%}
+  .memo textarea{min-height:calc(7lh + 22px)}
   .opening .actions{margin-top:22px;gap:7px 16px;justify-content:flex-start}
   .gold-button{min-height:52px}
   .reel{min-height:48px;font-size:14px}
@@ -265,6 +267,8 @@ dialog::backdrop{background:#050607d9;backdrop-filter:blur(10px)}
   footer nav{gap:0 18px}
 }
 @media(max-width:379px){
+  .opening .gold-button{padding-inline:10px;font-size:15px;letter-spacing:0;text-align:center}
+  .memo{padding-inline:14px}
   .contact-shortcut svg{display:none}
   .mast-inner .brand{font-size:16px}
   .mast-inner .brand img{width:27px;height:27px}
