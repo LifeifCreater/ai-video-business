@@ -39,6 +39,20 @@ def inquiry(link, **options):
     reachable(link, **options)
 
 
+def keyboard_scroll(page, key, condition):
+    # The compositor can still be finishing the previous smooth key scroll when
+    # the first matching offset is reported. Wait for the requested position
+    # AND a stable offset before sending the next key. Never scroll via script.
+    page.evaluate("() => {window.keyScroll = {last: scrollY, stable: 0};}")
+    page.keyboard.press(key)
+    page.wait_for_function("""() => {
+        const s = window.keyScroll;
+        s.stable = s.last === scrollY ? s.stable + 1 : 0;
+        s.last = scrollY;
+        return s.stable >= 6 && (""" + condition + """);
+    }""", polling="raf", timeout=5000)
+
+
 def check_anchor(page, key):
     # Test the browser's real fragment position BEFORE manually centering any link.
     expect(page).to_have_url(base + "/#" + key)
@@ -133,15 +147,11 @@ try:
 
             # Keyboard scrolling is native, including when focus is on a fixed header control.
             shortcut.focus()
-            page.keyboard.press("Home")
-            page.wait_for_function("scrollY === 0")
-            page.keyboard.press("PageDown")
-            page.wait_for_function("scrollY > 0")
-            page.keyboard.press("End")
-            page.wait_for_function("scrollY + innerHeight >= document.documentElement.scrollHeight - 1")
+            keyboard_scroll(page, "Home", "scrollY === 0")
+            keyboard_scroll(page, "PageDown", "scrollY > 0")
+            keyboard_scroll(page, "End", "scrollY + innerHeight >= document.documentElement.scrollHeight - 1")
             inquiry(shortcut, scroll=False, min_height=44)
-            page.keyboard.press("PageUp")
-            page.wait_for_function("scrollY + innerHeight < document.documentElement.scrollHeight - 1")
+            keyboard_scroll(page, "PageUp", "scrollY + innerHeight < document.documentElement.scrollHeight - 1")
 
             page.goto(base + "/#opening")
             reel = check_film(page, page.locator('#opening [data-work="0"]'), 0)
@@ -172,6 +182,17 @@ try:
             references = [check_film(page, page.locator(f'#works .mv-preview[data-work="{i}"]'), i)
                           for i in range(6)]
             assert len(set(references)) == 6 and references[0] == reel, "stale reference after switching work"
+
+            # Verify the optional local handoff, without opening or submitting a form.
+            page.locator('#works .mv-preview[data-work="4"]').click()
+            page.locator("#to-memo").click()
+            expect(page.locator("#film-dialog")).to_be_hidden()
+            expect(page.locator("#purpose")).to_be_focused()
+            reachable(page.locator("#purpose"), scroll=False)
+            expect(page.locator("#reference")).to_have_value("4")
+            page.locator("#length").select_option(label="30秒以内")
+            brief = page.locator("#brief").input_value()
+            assert references[4] in brief and "30秒以内" in brief
 
             page.goto(base + "/#price")
             check_anchor(page, "price")

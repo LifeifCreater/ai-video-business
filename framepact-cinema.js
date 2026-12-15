@@ -246,7 +246,19 @@ $('#to-memo').addEventListener('click',() => {
   reference.value = String(activeWork);
   updateBrief();
   film.close();
-  requestAnimationFrame(() => $('#purpose').focus());
+  requestAnimationFrame(() => {
+    const purpose = $('#purpose');
+    purpose.focus({preventScroll:true});
+    // On small screens the contact introduction sits above the brief. Show its
+    // instructions and keep the first field clear of the sticky navigation.
+    if (matchMedia('(max-width: 840px), (max-height: 650px)').matches) {
+      memo.scrollIntoView({block:'start'});
+    }
+    const rect = purpose.getBoundingClientRect();
+    if (rect.top < masthead.getBoundingClientRect().bottom || rect.bottom > innerHeight) {
+      purpose.scrollIntoView({block:'center'});
+    }
+  });
 });
 $('#copy-brief').addEventListener('click',() => copyText($('#brief'),$('.memo .feedback')));
 updateBrief();
