@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 PAGES=sorted(p for p in ROOT.glob('*.html') if p.name not in {'preview-home.html','analytics-owner.html'})
 SIZES=[(320,568),(382,562),(390,664),(466,562),(466,678),(592,466),(626,730),(669,760),(768,600),(806,600),(867,648),(890,626),(951,669),(1024,768),(1280,800),(1440,900)]
+HOME_SECTIONS=('opening','works','possibilities','process','price','human','faq','contact')
 CARD_COUNT=len(re.findall(r'class="article-card(?:\s|")', (ROOT/'column.html').read_text()))
 OUT=Path(os.environ.get('RESPONSIVE_CHECK_OUTPUT','/tmp/framepact-responsive-check'))
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -33,8 +34,71 @@ LAYOUT="""() => ({overflow:document.documentElement.scrollWidth>innerWidth+1,
  const s=getComputedStyle(e),r=e.getBoundingClientRect();if(!r.width||!r.height||s.visibility==='hidden'||e.closest('[inert],.mobile-nav,table'))return false;
  return r.left < -2 || r.right > innerWidth+2;
  }).slice(0,5).map(e=>[e.tagName,e.className,e.textContent.trim().slice(0,60)])})"""
-HIT="""e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
- return r.width>0&&r.height>0&&r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1&&s.visibility!=='hidden'&&+s.opacity>.99&&h&&(e===h||e.contains(h));}"""
+HIT="""e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);
+ return r.width>0&&r.height>0&&r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1&&s.visibility!=='hidden'&&+s.opacity>.99&&
+ [...e.getClientRects()].some(box=>box.width&&box.height&&e.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)));}"""
+
+def check_home(page,w,h,check):
+ """Rotate the same open page. No chapter activation should be required to reach content."""
+ def verify(ok,*detail):check(ok,['index.html',w,h,*detail])
+ def control(el,label):
+  el.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
+  verify(el.evaluate(HIT),label,'control inaccessible',el.inner_text()[:70])
+ def dialog_open(trigger,selector):
+  control(trigger,selector)
+  trigger.click()
+  dialog=page.locator(selector)
+  dialog.wait_for(state='visible')
+  verify(dialog.evaluate("d=>d.matches(':modal')&&d.scrollWidth<=d.clientWidth+1"),selector,'not modal or overflowing')
+  verify(dialog.locator('.dialog-close').evaluate(HIT),selector,'dialog close clipped')
+  return dialog
+ def dismiss(dialog):
+  page.keyboard.press('Escape')
+  dialog.wait_for(state='hidden')
+ shortcut=page.locator('header .contact-shortcut')
+ verify(shortcut.evaluate(HIT),'header contact inaccessible')
+ verify(page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),'overflow after rotation')
+ verify(page.evaluate("""()=>{const main=document.querySelector('main'),footer=document.querySelector('footer');
+  return document.documentElement.scrollHeight>innerHeight&&main.getBoundingClientRect().bottom<=footer.getBoundingClientRect().top+1;}"""),'footer overlaps reading area or no page scroll')
+ menu=page.locator('#open-index')
+ if w<=390:verify(menu.is_visible(),'missing mobile menu')
+ if menu.is_visible():
+  dialog=dialog_open(menu,'#chapter-index')
+  for link in dialog.locator('a[href]').all():control(link,'menu')
+  dismiss(dialog)
+ for name in HOME_SECTIONS:
+  section=page.locator('main > section#'+name)
+  verify(section.is_visible() and section.evaluate("e=>!e.closest('[inert],[aria-hidden=true],[hidden]')"),name,'section unavailable')
+  for el in section.locator('a[href],button,summary').all():
+   # Links inside a collapsed native disclosure are checked when it is open below.
+   if el.evaluate("e=>!e.matches('summary')&&!!e.closest('details:not([open])')"):continue
+   control(el,name)
+  verify(shortcut.evaluate(HIT),name,'contact lost while scrolling')
+ verify(page.locator('#possibilities .service-list a[data-service]:visible').count()==6,'service links missing')
+ previews=page.locator('#works .mv-preview[data-work]:visible')
+ verify(previews.count()==6,'initial work count')
+ page.locator('#works [data-filter="mv"]').click()
+ verify(previews.count()==2,'MV filter')
+ for el in previews.all():control(el,'filtered preview')
+ page.locator('#works [data-filter="all"]').click()
+ verify(previews.count()==6,'restore all works')
+ for i in (0,5):
+  dialog=dialog_open(page.locator(f'#works .mv-preview[data-work="{i}"]'),'#film-dialog')
+  for selector in ('#film-consult','#copy-reference'):control(dialog.locator(selector),selector)
+  dismiss(dialog)
+ dialog=dialog_open(page.locator('#price [data-info="pricing"]'),'#info-dialog')
+ for a in dialog.locator('a[href]').all():control(a,'pricing')
+ dismiss(dialog)
+ faqs=page.locator('#faq details')
+ verify(faqs.count()>0,'FAQ absent')
+ for item in faqs.all():
+  summary=item.locator('summary')
+  if not item.evaluate('e=>e.open'):summary.click()
+  verify(item.evaluate('e=>e.open&&e.scrollWidth<=e.clientWidth+1'),'FAQ expansion overflow')
+  for link in item.locator('a[href]').all():control(link,'FAQ')
+  summary.click()
+ verify(page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),'overflow after interactions')
+ page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
 
 def main():
  parser=argparse.ArgumentParser();parser.add_argument('--engine',choices=['chromium','webkit'],default='chromium');parser.add_argument('--executable');parser.add_argument('--inline-fixture',action='store_true');parser.add_argument('--viewports',nargs='*');parser.add_argument('--layout-only',action='store_true');args=parser.parse_args();sizes=[tuple(map(int,x.split('x'))) for x in args.viewports] if args.viewports else SIZES
@@ -49,7 +113,7 @@ def main():
   else:page.goto(base+'/'+name,wait_until='load')
   page.evaluate("document.querySelectorAll('video').forEach(v=>v.pause())");page.evaluate("document.documentElement.style.setProperty('scroll-behavior','auto','important')");page.wait_for_timeout(35)
  def route(r):
-  if not args.inline_fixture and r.request.url.startswith(base) and r.request.resource_type!='media':r.continue_()
+  if not args.inline_fixture and r.request.url.startswith(base+'/') and r.request.resource_type!='media':r.continue_()
   else:r.abort()
  try:
   with sync_playwright() as p:
@@ -83,24 +147,16 @@ def main():
     ctx.close();print(f'{args.engine}: {len(PAGES)} pages at {w}x{h}',flush=True)
    ctx=browser.new_context(viewport={'width':466,'height':562},has_touch=True,reduced_motion='reduce');ctx.route('**/*',route)
    for name in ([] if args.layout_only else ['column.html','index.html']):
-    page=ctx.new_page();load(page,name)
+    page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.set_default_timeout(5000);load(page,name)
     if name=='column.html' and page.locator('#column-all').is_visible():page.locator('#column-all').click()
     for w,h in [(466,562),(951,669),(669,951),(382,648),(592,466),(890,520),(466,678)]:
      page.set_viewport_size({'width':w,'height':h});page.wait_for_timeout(30)
      if name=='column.html':
       for a in page.locator('.article-card').all():a.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})");check(a.evaluate(HIT),[name,w,h,'fold hid card'])
      else:
-      check(page.locator('.contact-shortcut').evaluate(HIT),[name,w,h,'header contact inaccessible'])
-      check(page.evaluate("()=>document.querySelector('main').getBoundingClientRect().bottom<=document.querySelector('.transport').getBoundingClientRect().top+1"),[name,w,h,'footer overlaps reading area'])
-      for i in range(6):
-       page.locator(f'.timeline [data-go="{i}"]').click()
-       for a in page.locator('.scene.active').locator('a,button').all():
-        a.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})");check(a.evaluate(HIT),[name,w,h,i,'chapter link inaccessible',a.inner_text()])
-      page.locator('.timeline [data-go="4"]').click();page.locator('[data-info="pricing"]').first.click()
-      check(page.locator('#info-dialog .dialog-close').evaluate(HIT),[name,w,h,'dialog close clipped'])
-      check(page.locator('#info-dialog').evaluate('e=>e.scrollWidth<=e.clientWidth+1'),[name,w,h,'dialog overflow'])
-      page.keyboard.press('Escape')
+      check_home(page,w,h,check)
       if w in [466,951]:page.screenshot(path=str(shots/f'home-{w}x{h}.png'))
+    check(not errors,[name,'JS errors after rotation',errors])
     page.close()
    ctx.close()
    for mode in ['no-js','no-observer','observer-throws']:
@@ -109,7 +165,17 @@ def main():
     if mode!='no-js':ctx.add_init_script(init)
     page=ctx.new_page()
     if args.inline_fixture and mode!='no-js':page.evaluate(init+';void 0;')
-    load(page,'column.html');check(page.locator('.article-card').count()==CARD_COUNT and CARD_COUNT>0,[mode,'card count']);check(page.locator('.article-list').evaluate('e=>+getComputedStyle(e).opacity===1'),[mode,'list hidden']);ctx.close()
+    load(page,'column.html');check(page.locator('.article-card').count()==CARD_COUNT and CARD_COUNT>0,[mode,'card count']);check(page.locator('.article-list').evaluate('e=>+getComputedStyle(e).opacity===1'),[mode,'list hidden'])
+    page=ctx.new_page()
+    if args.inline_fixture and mode!='no-js':page.evaluate(init+';void 0;')
+    load(page,'index.html')
+    for key in HOME_SECTIONS:
+     section=page.locator('main > section#'+key)
+     check(section.is_visible() and section.evaluate("e=>+getComputedStyle(e).opacity===1&&!e.closest('[inert],[aria-hidden=true]')"),[mode,key,'home content hidden'])
+    check(page.locator('#possibilities .service-list a[data-service]:visible').count()==6,[mode,'services unavailable'])
+    for a in ['header .contact-shortcut','#opening .gold-button','#human a[href="/philosophy.html"]']:
+     link=page.locator(a);link.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})");check(link.evaluate(HIT),[mode,a,'home link inaccessible'])
+    ctx.close()
    browser.close()
  finally:server.shutdown();server.server_close()
  report={'engine':args.engine,'fixtureMode':args.inline_fixture,'pages':len(PAGES),'viewports':len(sizes),'pageViewportChecks':len(results),'failures':failures,'results':results}

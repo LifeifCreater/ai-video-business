@@ -1,19 +1,228 @@
-/* Conversion-first service landing pages: improve touch targets without changing destinations. */
-.page-hero-inner .page-hero-actions .btn{min-height:50px;line-height:1.5;white-space:normal;border-radius:10px}
-.page-hero-inner .page-hero-actions .btn--primary{box-shadow:0 8px 28px -14px #fdc44b99}
-.page-hero-inner .page-hero-sub{line-height:1.8}
-.page-hero-inner .consultation-help{color:#e2dfd5;font-size:.9rem;line-height:1.65;margin:12px 0 20px;max-width:42rem}
-.page-hero-inner .consultation-help strong{color:#fff;font-weight:600}
-.contact-section .contact-actions .btn{min-height:50px;border-radius:10px;line-height:1.5}
-.floating-cta .btn{min-height:44px;border-radius:10px}
-:where(.page-hero-actions,.contact-actions,.floating-cta) a:focus-visible{outline:3px solid #c58c18;outline-offset:4px}
-@media(max-width:600px){
- .page-hero-inner .page-hero-title{line-height:1.4;letter-spacing:-.02em;overflow-wrap:anywhere}
- .page-hero-inner .page-hero-sub{font-size:1rem;line-height:1.75}
- .page-hero-inner .page-hero-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;width:100%;margin-top:18px}
- .page-hero-inner .page-hero-actions .btn,.contact-section .contact-actions .btn{width:100%;max-width:100%;justify-content:center;padding-inline:16px;text-align:center}
- .page-hero-inner .consultation-help{font-size:.82rem;margin:10px 0 16px}
- .page-hero-inner .page-hero-points{margin-top:14px}
- .contact-section .contact-actions{width:100%}
+/* Shared service and pricing pages. The embedded page styles provide the
+   underlying layout and navigation; these overrides are loaded last. */
+:root {
+  --black: #0b0c0e;
+  --ink: #191a1b;
+  --offwhite: #f5f3ed;
+  --gray-600: #515458;
+  --gray-200: #d6d3ca;
+  --yellow: #e7c98d;
+  --yellow-dark: #795522;
+  --measure: 46rem;
 }
-@media(prefers-reduced-motion:reduce){:where(.page-hero-actions,.contact-actions,.floating-cta) a{transition:none}}
+html { scroll-padding-block: calc(var(--header-h) + 16px) 76px; }
+body { background: #fdfcf9; line-break: strict; }
+.wrap { max-width: 1320px; }
+.site-header { border-bottom-color: #ffffff26; background: #0b0c0e52; }
+.site-header.is-scrolled { background: #0b0c0ef5; border-bottom-color: #ffffff24; }
+.main-nav ul { gap: clamp(16px, 2vw, 30px); }
+.main-nav a { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
+.main-nav a::after { height: 1px; bottom: 3px; }
+.mobile-nav { background: var(--black); }
+.mobile-nav ul a { font-size: 1.05rem; padding: 12px 0; }
+.mobile-nav .btn--primary { font-size: 1rem; color: var(--black); border: 0; }
+@media (min-width: 1080px) and (max-width: 1199px) {
+  .site-header .wrap { padding-inline: 3vw; }
+  .main-nav ul { gap: 16px; }
+  .main-nav a { font-size: .82rem; }
+  .header-cta { padding-inline: 16px; }
+}
+
+.btn { border-radius: 4px; line-height: 1.5; white-space: normal; text-align: center; }
+.btn--primary:hover { background: #f5dcac; box-shadow: none; transform: translateY(-2px); }
+.btn--ghost { background: #0b0c0e52; border-color: #ffffff80; }
+.btn--ghost:hover { background: #ffffff1c; box-shadow: none; transform: translateY(-2px); }
+:is(.page-hero-actions,.contact-actions,.mid-cta) .btn {
+  min-height: 54px;
+  padding: 15px clamp(18px, 2vw, 30px);
+}
+.floating-cta .btn { min-height: 46px; padding: 12px 22px; box-shadow: 0 4px 16px #0003; }
+:where(.section:not(.section--dark)) :is(a,button,summary,[tabindex]):focus-visible {
+  outline: 3px solid var(--yellow-dark);
+  outline-offset: 4px;
+}
+
+/* Full-width still; keep the light columns away from the text and controls. */
+.page-hero {
+  padding: calc(var(--header-h) + clamp(24px, 3vw, 46px)) 0 clamp(48px, 6vw, 96px);
+  color: var(--offwhite);
+  background: var(--black);
+}
+.page-hero-grid {
+  width: 116%;
+  background: url("/videos/framepact-hero.webp") 56% 49% / cover no-repeat;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.page-hero-glow {
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  transform: none;
+  background:
+    linear-gradient(180deg, #0b0c0eb3, transparent 30%, transparent 60%, #0b0c0ecc),
+    linear-gradient(90deg, #0b0c0ef5, #0b0c0ec7 43%, #0b0c0e91 57%, transparent 75%);
+}
+.breadcrumb { margin-bottom: clamp(32px, 4.2vw, 68px); color: #cccac4; gap: 5px 10px; }
+.breadcrumb a { color: var(--offwhite); text-decoration: underline; text-underline-offset: 4px; }
+.page-hero-inner { max-width: min(64vw, 810px); }
+.page-hero-sub { text-wrap: pretty; }
+.decision-links { display:flex; flex-wrap:wrap; gap:0 24px; margin-block:8px 12px; }
+.decision-links a { display:inline-flex; align-items:center; min-height:44px; padding-block:5px; font-size:14px; font-weight:600; line-height:1.65; color:var(--yellow); text-decoration:underline; text-underline-offset:5px; }
+.decision-links a:hover { color:var(--offwhite); }
+.page-hero-tag, .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: .79rem;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: .13em;
+  margin-bottom: 18px;
+  padding: 0;
+  border: 0;
+  color: var(--yellow-dark);
+}
+.page-hero-tag::before, .eyebrow::before { content: ""; width: 32px; height: 1px; background: currentColor; }
+.page-hero-tag, .section--dark .eyebrow, .contact-section .eyebrow { color: var(--yellow); }
+.page-hero-title, .h2 {
+  word-break: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  font-feature-settings: "palt";
+  letter-spacing: .01em;
+  font-weight: 700;
+}
+.page-hero-title { font-size: clamp(2rem, 4.12vw, 3.35rem); line-height: 1.34; margin-bottom: 22px; }
+.page-hero-sub { color: #f2f0ea; font-size: clamp(1rem, 1.42vw, 1.13rem); max-width: 35em; line-height: 1.9; }
+.page-hero-note { margin: 12px 0; color: #dfded8; font-size: .95rem; max-width: 39em; }
+.page-hero-actions { gap: 12px; margin-top: 30px; }
+.consultation-help { color: #dbdad6; font-size: .88rem; line-height: 1.75; margin-top: 14px; max-width: 42rem; }
+.consultation-help strong { color: var(--offwhite); font-weight: 600; }
+.page-hero-points { color: #e2e0db; margin: 26px 0 0; padding-top: 20px; border-top: 1px solid #ffffff38; gap: 6px 20px; }
+.page-hero-points li::before { width: 4px; height: 4px; flex: none; }
+
+/* Use the same left edge for the heading, editorial columns and FAQ. */
+.section { padding: clamp(60px, 7.2vw, 108px) 0; }
+.section--dark { color: var(--offwhite); --gray-200: #ffffff38; --gray-600: #d2d0cb; }
+.section--offwhite + .section--offwhite { border-top: 1px solid var(--gray-200); }
+.section-head { max-width: 60rem; }
+.h2 { font-size: clamp(1.65rem, 3.1vw, 2.7rem); line-height: 1.44; }
+.lead, .body-copy p, .faq-answer { line-height: 1.9; font-size: 1rem; }
+.inline-link, .section-link a {
+  color: var(--ink);
+  border: 0;
+  text-decoration: underline;
+  text-decoration-color: #aa8144;
+  text-underline-offset: .3em;
+}
+.service-grid, .scene-list, .challenge-grid, .section--dark .challenge-grid, .related-grid {
+  background: none;
+  border: 0;
+  gap: 0 clamp(24px, 3.5vw, 56px);
+}
+.service-card, .service-card:hover, .scene-item, .challenge-item, .section--dark .challenge-item, .related-card {
+  min-width: 0;
+  color: inherit;
+  border: 0;
+  border-top: 1px solid var(--gray-200);
+  border-radius: 0;
+  background: none;
+  padding: 24px 0 28px;
+}
+.challenge-item { padding-block: 18px; }
+.section--dark .challenge-item .mark { color: var(--yellow); }
+.service-title, .scene-item dt, .related-card-title { font-size: 1.1rem; line-height: 1.6; }
+.service-desc, .scene-item dd, .related-card-desc, .service-spec, .price-example-desc, .process-step p {
+  font-size: .95rem;
+  line-height: 1.85;
+  color: var(--gray-600);
+}
+.related-card:hover { border-color: var(--yellow-dark); box-shadow: none; transform: none; }
+.related-card:hover .related-card-title { color: var(--yellow-dark); }
+.process-timeline { margin-top: 36px; }
+.process-timeline::before { background: var(--gray-200); }
+.process-num { background: var(--black); border: 1px solid #ffffff47; }
+.process-step p { max-width: 36em; }
+.process-step:last-child { padding-bottom: 0; }
+@media (min-width: 900px) {
+  .process-timeline { row-gap: 36px; }
+  .process-step { padding-top: 0; }
+  .process-step:first-child:nth-last-child(9), .process-step:first-child:nth-last-child(9) ~ .process-step { flex-basis: 30%; }
+}
+
+/* Five existing pricing entries: align each plan with its conditions. */
+.price-examples { grid-template-columns: minmax(0, 1fr); background: none; border: 0; gap: 0; }
+.price-example-card {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 3fr;
+  gap: 24px;
+  align-items: baseline;
+  padding: 26px 0;
+  border-top: 1px solid var(--gray-200);
+  background: none;
+}
+.price-example-label { font-size: 1rem; }
+.price-example-range { font-size: clamp(1.15rem, 1.8vw, 1.5rem); line-height: 1.5; }
+.pricing-factors { gap: 0; }
+.pricing-note-box { line-height: 1.9; border-left-width: 2px; }
+.section--offwhite .pricing-note-box { background: #fff; }
+.pricing-note-box h3 { font-size: 1.05rem; margin-bottom: 6px; color: var(--ink); }
+.pricing-note-box h3:not(:first-child) { margin-top: 24px; }
+.pricing-note-box p + p { margin-top: 12px; }
+.compare-table-wrap { max-width: 100%; }
+.compare-table th { background: var(--black); color: var(--offwhite); }
+.compare-table th:first-child { color: var(--offwhite); }
+.mid-cta, .section--dark .mid-cta {
+  margin-top: 32px;
+  border: 0;
+  border-top: 1px solid var(--gray-200);
+  border-radius: 0;
+  padding: 28px 0 0;
+}
+.faq-item summary { cursor: pointer; }
+.faq-item[open] summary { color: var(--yellow-dark); }
+.contact-section { padding: clamp(72px, 9vw, 136px) 0; color: var(--offwhite); }
+.contact-section .lead { max-width: 36em; margin-bottom: 30px; }
+.site-footer { border-top: 1px solid #ffffff24; padding-bottom: max(48px, env(safe-area-inset-bottom)); }
+.footer-bottom, .footer-col h4 { color: #b6b6b1; }
+
+@media (max-width: 999px) {
+  .page-hero-inner { max-width: 100%; }
+  .page-hero-glow { background: linear-gradient(90deg, #0b0c0ef2 0%, #0b0c0ec9 56%, #0b0c0e87); }
+  .page-hero-title { max-width: 16em; }
+  .price-example-card { grid-template-columns: 1fr 1.5fr; gap: 8px 20px; }
+  .price-example-desc { grid-column: 1 / -1; }
+}
+@media (max-width: 680px) {
+  :root { --header-h: 66px; }
+  .wrap { padding-inline: clamp(18px, 5.5vw, 28px); }
+  .page-hero-grid { width: 100%; background-position: 59% 48%; }
+  .page-hero-glow { background: linear-gradient(115deg, #0b0c0ee8, #0b0c0eae 56%, #0b0c0ee0); }
+  .breadcrumb { font-size: .75rem; margin-bottom: 30px; }
+  .page-hero-tag { font-size: .75rem; margin-bottom: 14px; }
+  .page-hero-title { font-size: clamp(1.7rem, 7.65vw, 2.15rem); line-height: 1.42; margin-bottom: 16px; }
+  .page-hero-sub { font-size: 1rem; line-height: 1.8; }
+  .page-hero-note { font-size: .91rem; }
+  .page-hero-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; width: 100%; margin-top: 22px; }
+  :is(.page-hero-actions,.contact-actions,.mid-cta) .btn {
+    width: 100%;
+    min-height: 50px;
+    padding-inline: 14px;
+    font-size: .95rem;
+  }
+  .consultation-help { font-size: .83rem; margin-top: 12px; }
+  .consultation-help strong { display: block; }
+  .page-hero-points { font-size: .8rem; margin-top: 18px; padding-top: 16px; }
+  .service-grid, .scene-list, .challenge-grid, .related-grid { grid-template-columns: minmax(0, 1fr); margin-top: 28px; }
+  .price-example-card { grid-template-columns: minmax(0, 1fr); gap: 6px; padding-block: 22px; }
+  .price-example-range { font-size: 1.32rem; }
+  .pricing-note-box { padding: 20px 18px; }
+  .contact-actions { width: 100%; }
+  .contact-section .lead { text-align: left; }
+  .footer-links { gap: 28px; }
+  .footer-col a { min-height: 40px; }
+  .site-footer { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+}
