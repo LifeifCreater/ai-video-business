@@ -2,8 +2,8 @@
   color-scheme: dark;
   --ink: #f5f3ec;
   --muted: #b8b9b3;
-  --gold: #ffc43d;
-  --paper: #080909;
+  --gold: #e7c98d;
+  --paper: #0b0c0e;
   --surface: #121412;
   --line: #ffffff29;
   --font: Inter, 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
@@ -42,18 +42,10 @@ h1, h2, h3 { margin: 0; font-weight: 500; }
 .eyebrow { color: var(--gold); font-size: 10px; letter-spacing: .17em; font-weight: 500; margin-bottom: 22px; }
 h1 { font-family: 'Noto Serif JP', 'Yu Mincho', serif; font-size: clamp(42px, 5.4vw, 72px); line-height: 1.65; letter-spacing: -.06em; font-weight: 400; }
 h1 em { font-style: normal; }
-.hero-index { color: #9ca295; text-align: right; margin: 0 0 14px; flex-shrink: 0; }
-.hero-index strong { font-size: 85px; font-weight: 400; line-height: 1; display: block; letter-spacing: -.075em; color: #d8d9cf; }
-.hero-index span { display: block; font-size: 9px; letter-spacing: .16em; margin-top: 16px; }
 .hero-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 8%; margin-top: 42px; align-items: start; }
 .hero-summary .lead { font-size: clamp(17px, 2vw, 21px); line-height: 2; color: var(--ink); }
 .hero-summary > p { font-size: 14px; color: var(--muted); max-width: 480px; margin: 0; }
-.case-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; margin-top: 55px; }
-.case-nav a { display: grid; grid-template-columns: 1fr 24px; align-items: center; gap: 5px 12px; border-block: 1px solid var(--line); min-height: 116px; padding: 18px 0; font-size: 15px; }
-.case-nav-number { font-size: 9px; letter-spacing: .1em; color: var(--gold); grid-column: 1; }
-.case-nav a > span:nth-child(2) { grid-column: 1; }
-.case-nav small { color: var(--muted); font-size: 10px; grid-column: 1; }
-.case-nav .arrow { color: var(--gold); font-size: 20px; grid-column: 2; grid-row: 1 / 4; justify-self: end; }
+
 .publication-note { display: grid; grid-template-columns: 130px 1fr; gap: 24px; align-items: start; color: #b4b9ae; font-size: 12px; line-height: 1.9; margin-top: 25px; padding: 19px 22px; background: #ffffff05; border-left: 2px solid #ffc43d80; }
 .publication-note > p { margin: 0; color: var(--ink); font-size: 12px; }
 .case { scroll-margin-top: 30px; padding-top: 100px; padding-bottom: 72px; }
@@ -189,20 +181,11 @@ h1 em { font-style: normal; }
   .hero-heading { padding-top: 48px; gap: 18px; }
   .eyebrow { font-size: 9px; letter-spacing: .13em; margin-bottom: 22px; }
   h1 { font-size: clamp(33px, 7vw, 52px); line-height: 1.75; letter-spacing: -.05em; }
-  .hero-index { margin-bottom: 10px; }
-  .hero-index strong { font-size: 48px; }
-  .hero-index span { font-size: 6px; letter-spacing: .08em; margin-top: 11px; }
   .hero-summary { grid-template-columns: 1fr; gap: 20px; margin-top: 30px; }
   .hero-summary .lead { font-size: 17px; }
   .hero-summary > p { font-size: 13px; max-width: none; }
   .desktop-break { display: none; }
-  .case-nav { grid-template-columns: 1fr; gap: 0; margin-top: 35px; }
-  .case-nav a { position: relative; grid-template-columns: 74px 1fr 24px; gap: 4px 10px; padding: 16px 0; min-height: 84px; font-size: 13px; border-top: 0; }
-  .case-nav a:first-child { border-top: 1px solid var(--line); }
-  .case-nav-number { font-size: 8px; grid-column: 1; grid-row: 1 / 3; align-self: center; margin: 0; }
-  .case-nav a > span:nth-child(2) { grid-column: 2; grid-row: 1; }
-  .case-nav small { font-size: 10px; grid-column: 2; grid-row: 2; margin: 0; }
-  .case-nav .arrow { grid-column: 3; grid-row: 1 / 3; align-self: center; justify-self: end; font-size: 19px; }
+
   .publication-note { grid-template-columns: 1fr; gap: 8px; font-size: 11px; margin-top: 20px; padding: 17px 18px; }
   .publication-note > p { font-size: 11px; }
   .case { padding-top: 66px; padding-bottom: 48px; scroll-margin-top: 15px; }
@@ -264,8 +247,7 @@ h1 em { font-style: normal; }
 
 @media (max-width: 360px) {
   .wrap { width: calc(100% - 32px); }
-  .hero-index { display: none; }
-  .brand small { display: none; }
+    .brand small { display: none; }
   .brand > span { font-size: 17px; }
   .header-nav { font-size: 9px; }
   .case-contact { padding: 18px; }
@@ -276,4 +258,32 @@ h1 em { font-style: normal; }
   html { scroll-behavior: auto; }
   .video-poster img, .gold-button { transition: none; }
   .video-poster:hover img { transform: none; }
+}
+
+/* Use the same public poster frames as the players; no additional embeds. */
+.brand > span { letter-spacing:.05em; }
+.hero-heading { padding-top:clamp(36px,4vw,68px); }
+.hero-heading h1 { font-size:clamp(24px,5.4vw,72px); line-height:1.35; }
+.hero-summary { margin-top:28px; }
+.hero-summary > p, .case p, .application p { font-size:16px; }
+.header-nav, .case-contact .gold-button, .gold-button { font-size:14px; }
+.header-contact, .gold-button { background:var(--gold); color:var(--paper); padding:12px 20px; border:0; border-radius:4px; font-weight:700; }
+.header-contact:hover,.gold-button:hover { color:var(--paper); background:#f7dcaa; }
+.header-contact { line-height:1.4; }
+.case-nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:26px; margin-top:38px; }
+.case-nav a { display:flex; flex-direction:column; gap:4px; font-weight:600; font-size:18px; }
+.case-nav small { font-size:14px; color:var(--muted); font-weight:400; }
+.work-cover { display:block; margin-bottom:10px; aspect-ratio:16/9; background:var(--surface) center/cover no-repeat; border-radius:3px; }
+.cover-1 { background-image:url("https://i.ytimg.com/vi/s6zJ-bgTsDo/hqdefault.jpg"); }
+.cover-2 { background-image:url("https://i.ytimg.com/vi/L0W4Vx75RtE/hqdefault.jpg"); }
+.cover-3 { background-image:url("https://i.ytimg.com/vi/n_Ttvon0-AU/hqdefault.jpg"); }
+.case-nav a:hover .work-cover { outline:1px solid var(--gold); outline-offset:3px; }
+@media(max-width:760px) {
+  .case-nav { grid-template-columns:minmax(0,1fr); gap:0; }
+  .case-nav a { display:grid; grid-template-columns:32% minmax(0,1fr); align-items:center; gap:3px 14px; padding-block:16px; font-size:16px; line-height:1.6; border-top:1px solid var(--line); }
+  .work-cover { grid-row:1/3; width:100%; margin:0; }
+  .hero-heading h1 { font-size:clamp(23px,7.45vw,44px); }
+  .case-nav small { font-size:13px; }
+  .header-contact { padding:10px 12px; }
+  .header-inner { gap:5px; }
 }

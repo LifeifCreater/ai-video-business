@@ -62,7 +62,8 @@ class HomepageInquiryTests(unittest.TestCase):
 
     def test_opening_has_direct_consultation_and_pricing_links(self):
         opening = self.page.select("section", id="opening")[0]
-        self.assertIn("active", opening["attrs"]["class"].split())
+        self.assertNotIn("hidden", opening["attrs"])
+        self.assertNotEqual(opening["attrs"].get("aria-hidden"), "true")
         self.assertNotIn("inert", opening["attrs"])
         links = [n for n in self.page.select("a") if ("section", "opening") in n["parents"]]
         primary = [n for n in links if "gold-button" in n["attrs"].get("class", "").split()]
@@ -72,17 +73,27 @@ class HomepageInquiryTests(unittest.TestCase):
         self.assertIn("noopener", primary[0]["attrs"]["rel"].split())
         self.assertIn("制作・見積もりを無料相談する", primary[0]["text"])
         self.assertIn("別タブ", primary[0]["attrs"]["aria-label"])
-        self.assertTrue(any(n["attrs"].get("href") == "/ai-video-price.html" for n in links))
+        self.assertTrue(any(n["attrs"].get("href") == "#price" for n in links))
+        price = self.page.select("section", id="price")[0]
+        self.assertNotIn("hidden", price["attrs"])
+        self.assertTrue(any(("section", "price") in n["parents"] and
+                            n["attrs"].get("href") == "/ai-video-price.html#price-guide"
+                            for n in self.page.select("a")))
         self.assertIn("15万円〜（税抜）", opening["text"])
 
-    def test_cinema_structure_and_brand_heading_are_preserved(self):
+    def test_scroll_sections_and_brand_heading_are_preserved(self):
         p = self.page
-        scenes = [n["attrs"]["id"] for n in p.select("section") if "scene" in n["attrs"].get("class", "").split()]
-        self.assertEqual(scenes, ["opening", "possibilities", "works", "human", "process", "contact"])
+        sections = [n for n in p.select("section") if ("main", "story") in n["parents"]]
+        self.assertEqual([n["attrs"]["id"] for n in sections],
+                         ["opening", "works", "possibilities", "price", "process", "human", "faq", "contact"])
+        for n in sections:
+            self.assertNotIn("hidden", n["attrs"])
+            self.assertNotIn("inert", n["attrs"])
+            self.assertNotEqual(n["attrs"].get("aria-hidden"), "true")
+            self.assertEqual(len(p.select(id=n["attrs"]["aria-labelledby"])), 1)
         self.assertEqual(len(p.select("h1")), 1)
-        self.assertEqual(p.select("h1")[0]["text"], "企業向けAI動画制作を、企画から納品まで。")
-        self.assertIn("その想像は、フレームを超える。", p.select("section", id="opening")[0]["text"])
-        self.assertEqual({n["attrs"]["data-go"] for n in p.nodes if "data-go" in n["attrs"]}, set("012345"))
+        self.assertEqual(p.select("h1")[0]["text"], "企業向けAI動画制作撮れない景色を、伝わる映像に。")
+        self.assertTrue(p.select("a", href="#works"))
         self.assertEqual({n["attrs"]["data-service"] for n in p.nodes if "data-service" in n["attrs"]}, set("012345"))
         self.assertTrue(p.select("button", **{"data-work": "0"}))
         self.assertTrue(p.select("a", href="/customer-voices.html"))
@@ -107,7 +118,7 @@ class HomepageInquiryTests(unittest.TestCase):
             with self.subTest(page=filename):
                 p = Page((ROOT / filename).read_text(encoding="utf-8"))
                 self.assertEqual(len(p.select("link", href="/framepact-responsive.css?v=20261031")), 1)
-                self.assertEqual(len(p.select("link", href="/framepact-consultation.css?v=20261213")), 1)
+                self.assertEqual(len(p.select("link", href="/framepact-consultation.css?v=20261216")), 1)
                 self.assertEqual(len(p.select("p", **{"class": "consultation-help"})), 1)
                 self.assertIn("ご相談・お見積もりは無料です。", p.select("p", **{"class": "consultation-help"})[0]["text"])
                 contact = p.select("section", id="contact")
@@ -118,8 +129,15 @@ class HomepageInquiryTests(unittest.TestCase):
     def test_no_javascript_fallback_has_real_destinations(self):
         links = [n for n in self.page.select("a") if ("noscript", None) in n["parents"]]
         hrefs = {n["attrs"]["href"] for n in links}
-        self.assertIn("/ai-video-price.html", hrefs)
-        self.assertIn(FORM, hrefs)
+        self.assertEqual(len({h for h in hrefs if h.startswith("https://youtu.be/")}), 5)
+        self.assertIn("/videos/framepact-showreel.mp4", hrefs)
+        # The main document itself now has permanent, script-independent links.
+        always = [n for n in self.page.select("a")
+                  if not any(t in ("noscript", "dialog") for t, _ in n["parents"])]
+        self.assertTrue(any(n["attrs"].get("href") == "/ai-video-price.html" for n in always))
+        for section in ("opening", "contact"):
+            self.assertTrue(any(("section", section) in n["parents"] and n["attrs"].get("href") == FORM
+                                for n in always))
         self.assertFalse(hrefs.intersection({"/", "https://framepact.jp/", "#"}))
 
 

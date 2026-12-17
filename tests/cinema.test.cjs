@@ -37,73 +37,87 @@ test('both MV modal descriptions preserve the corrected complete solo production
   }
 });
 
-// Execute the production routing/dialog functions with a minimal event fixture.
-// This is a behavior test, not a replacement for browser layout/focus checks.
-function boot(hash='') {
-  const emitted=[], opened=[], scenes=[];
-  const nodes={'info-title':{},'info-content':{}};
-  const button={dataset:{info:'pricing'},addEventListener(name,fn){this[name]=fn;}};
-  const context={
-    document:{getElementById:id=>nodes[id],dispatchEvent:event=>emitted.push(event.type),querySelectorAll:()=>[button]},
-    Event:class {constructor(type){this.type=type;}},
-    location:{hash}, info:{scrollTop:25},
-    infoCopy:{pricing:['Pricing','safe pricing content'],faq:['FAQ','safe FAQ content']},
-    ids:['opening','possibilities','works','human','process','contact'],
-    openDialog:dialog=>opened.push(dialog),showScene:(n,update)=>scenes.push([n,update]),
-  };
-  vm.createContext(context);
-  for(const prefix of ['function showInfo(',"document.querySelectorAll('[data-info]')",'function routeHash(']){
-    const line=source.split('\n').find(line=>line.startsWith(prefix));
-    assert.ok(line,`production code not found: ${prefix}`);
-    vm.runInContext(line,context);
+const html=fs.readFileSync('index.html','utf8');
+function productionFunction(name,context) {
+  const start=source.indexOf('function '+name+'(');
+  const end=source.indexOf('\n}',start);
+  assert.ok(start>=0&&end>start,name);
+  return vm.runInNewContext('('+source.slice(start,end+2)+')',context);
+}
+
+test('all chapters are native destinations: no wheel, keyboard or swipe interception',()=>{
+  for(const id of ['opening','possibilities','works','human','process','price','faq','contact']){
+    const section=html.match(new RegExp('<section\\b[^>]+\\bid="'+id+'".*?>'));
+    assert.ok(section,id);
+    assert.doesNotMatch(section[0],/\binert\b|\bhidden\b|aria-hidden="true"/);
   }
-  return {context,emitted,opened,nodes,button,scenes,route(){vm.runInContext('routeHash()',context);}};
-}
-test('pricing deep link and subsequent hash navigation notify once per actual opening',()=>{
-  const app=boot('#price');app.route();
-  assert.deepEqual(app.emitted,['framepact:pricing-view']);
-  assert.deepEqual(app.scenes,[[4,false]]);
-  assert.equal(app.nodes['info-title'].textContent,'Pricing');
-  assert.equal(app.context.info.scrollTop,0);
-  app.context.location.hash='#faq';app.route();
-  assert.equal(app.emitted.length,1);
-  app.context.location.hash='#price';app.route();
-  assert.equal(app.emitted.length,2);
-});
-test('pricing button shares the same actual-open notification and unrelated routes do not emit',()=>{
-  const app=boot('#contact');app.route();
-  assert.equal(app.emitted.length,0);
-  app.button.click();
-  assert.deepEqual(app.emitted,['framepact:pricing-view']);
-  assert.equal(app.opened.length,1);
+  for(const id of ['about','services','founder','reasons'])assert.ok(html.includes('id="'+id+'"'));
+  assert.doesNotMatch(source,/addEventListener\(['"](?:wheel|keydown|touchstart|touchend)['"]/);
+  assert.match(html,/href="#works"[^>]*>[^<]*制作実績/);
+  assert.match(html,/class="reel" data-work="0".*ショーリールを見る.*0:41/);
+  assert.match(html,/<details><summary>撮影素材/);
+  assert.ok(html.includes('通常3〜4週間'));
 });
 
-function keyboardFixture({sceneOverflow=false,mainOverflow=false}={}){
-  const scrolls=[],navigations=[];
-  const node=(name,overflow)=>({clientHeight:300,scrollHeight:overflow?600:300,
-    scrollTo:options=>scrolls.push([name,'to',options.top]),scrollBy:options=>scrolls.push([name,'by',options.top])});
-  const scene=node('scene',sceneOverflow),main=node('main',mainOverflow);
-  let handler;
-  const context={scenes:[scene],current:0,dialogs:[],cinema:{querySelector:()=>main},
-    window:{addEventListener:(name,fn)=>{if(name==='keydown')handler=fn;}},showScene:n=>navigations.push(n)};
-  vm.createContext(context);
-  vm.runInContext(source.slice(source.indexOf('function chapterScrollTarget()'),source.indexOf('// A deliberate wheel')),context);
-  return {scrolls,navigations,key(key,target={tagName:'BUTTON'}){
-    let prevented=false;handler({key,target,preventDefault(){prevented=true;}});return prevented;
-  }};
-}
-test('overflow keyboard controls scroll the chapter even when focus is in navigation',()=>{
-  const app=keyboardFixture({sceneOverflow:true});
-  for(const key of ['PageDown','PageUp','Home','End'])assert.equal(app.key(key),true);
-  assert.deepEqual(app.scrolls,[['scene','by',240],['scene','by',-240],['scene','to',0],['scene','to',600]]);
-  assert.deepEqual(app.navigations,[]);
-});
-test('short-view main scrolling and editing targets are preserved',()=>{
-  const app=keyboardFixture({mainOverflow:true});
-  app.key('PageDown');assert.deepEqual(app.scrolls,[['main','by',240]]);
-  assert.equal(app.key('End',{tagName:'INPUT'}),false);
-  assert.equal(app.key('End',{tagName:'DIV',isContentEditable:true}),false);
-  assert.equal(app.scrolls.length,1);
-  const normal=keyboardFixture();normal.key('PageDown');assert.deepEqual(normal.navigations,[1]);
+test('pricing section is static; only actual pricing dialog opens fire pricing_view',()=>{
+  const events=[];
+  const pricing={open:false,scrollTop:10,showModal(){this.open=true;}};
+  const openDialog=productionFunction('openDialog',{
+    document:{dispatchEvent:e=>events.push(e.type)},Event:class{constructor(type){this.type=type;}},
+    pricing,video:{pause(){}}
+  });
+  assert.match(html,/href="#price"/);
+  assert.match(html,/data-info="pricing".*aria-haspopup="dialog"/);
+  openDialog({...pricing});
+  assert.equal(events.length,0);
+  openDialog(pricing);openDialog(pricing);
+  assert.equal(pricing.scrollTop,0);
+  assert.deepEqual(events,['framepact:pricing-view']);
+  pricing.open=false;
+  openDialog(pricing);
+  assert.equal(events.length,2);
+  assert.equal(source.match(/framepact:pricing-view/g).length,1);
 });
 
+test('each filter shows exactly the intended work(s), and all restores the gallery',()=>{
+  const cards=[...html.matchAll(/<article class="mv-feature" id="work-([^"]+)" data-category="([^"]+)"/g)]
+    .map(([,id,category])=>({id,dataset:{category}}));
+  const filters=[...html.matchAll(/data-filter="([^"]+)"/g)]
+    .map(([,filter])=>({dataset:{filter},setAttribute(k,v){this[k]=v;}}));
+  const status={};
+  const run=productionFunction('filterWorks',{cards,filters,$:()=>status});
+  for(const [key,ids] of Object.entries({training:['training'],brand:['brand-pr'],mv:['mv-1','mv-2'],celebration:['mv-3'],all:['brand-pr','training','showreel','mv-1','mv-2','mv-3']})){
+    run(key);
+    assert.deepEqual(cards.filter(c=>!c.hidden).map(c=>c.id),ids);
+    assert.deepEqual(filters.filter(b=>b['aria-pressed']==='true').map(b=>b.dataset.filter),[key]);
+    assert.ok(status.textContent.startsWith(String(ids.length)));
+  }
+});
+
+test('a selected work builds a local brief; arbitrary text is not added to a URL or tracking',()=>{
+  const makeBrief=productionFunction('makeBrief',{});
+  assert.equal(makeBrief('未定','未定'), '動画制作の見積もりを相談したいです。\n用途：未定\n希望の長さ：未定');
+  const body=makeBrief('研修','30秒以内',{reference:'テスト用作品'});
+  assert.ok(body.includes('用途：研修\n希望の長さ：30秒以内\n参考作品：テスト用作品'));
+  assert.doesNotMatch(source,/localStorage|sessionStorage|fetch\(|sendBeacon|FormData|URLSearchParams/);
+  const events=[];
+  const record=productionFunction('record',{document:{dispatchEvent:e=>events.push(e)},CustomEvent:class {constructor(type,{detail}){this.type=type;this.detail=detail;}}});
+  record('homepage_dialog',{portfolioId:'training',reference:'テスト用作品'},'copy_brief');
+  assert.equal(events[0].type,'framepact:portfolio-action');
+  assert.deepEqual({...events[0].detail},{portfolio_id:'training',action:'copy_brief',placement:'homepage_dialog'});
+  assert.doesNotMatch(JSON.stringify(events),/テスト用作品/);
+});
+
+test('conserve mobile data and suspend background video while viewing a dialog',()=>{
+  const ctx={wanted:true,inView:true,document:{hidden:false},failed:false,$:()=>null};
+  const play=productionFunction('shouldPlay',ctx);
+  assert.ok(play());
+  for(const key of ['wanted','inView','failed']){
+    ctx[key]=!ctx[key];assert.ok(!play());ctx[key]=!ctx[key];
+  }
+  ctx.document.hidden=true;assert.ok(!play());ctx.document.hidden=false;
+  ctx.$=()=>({open:true});assert.ok(!play());
+  assert.match(html,/<video id="ambient-film" muted loop playsinline preload="none"/);
+  assert.match(source,/prefers-reduced-motion/);
+  assert.match(source,/saveData/);
+});

@@ -42,11 +42,11 @@ test('homepage exposes all six service destinations as crawlable links', () => {
     '/no-material-ai-video.html',
   ];
   for (const [index, entry] of entries.entries()) {
-    assert.equal(Number(entry[2]), index, 'service modal index must match its destination');
+    assert.equal(Number(entry[2]), index, 'service index must match its destination');
     assert.equal(entry[1], paths[index]);
     assert.ok(fs.existsSync(path.join(root, entry[1].slice(1))));
   }
-  assert.match(read('framepact-cinema.js'), /if\(b\.matches\('a'\)\)e\.preventDefault\(\)/);
+  assert.doesNotMatch(read('framepact-cinema.js'), /preventDefault\(/, 'do not interrupt native navigation');
   assert.match(read('framepact-cinema.css'), /\.service-list>a\{/);
 });
 
@@ -93,12 +93,10 @@ test('priority pages link to the existing form and keep tracking as an outbound 
 
 test('modified pages have fresh sitemap lastmod entries', () => {
   const sitemap = read('sitemap.xml');
-  const pages = ['index.html', ...primaryPages, 'mv-portfolio.html'];
-  const portfolioUpdate = ['index.html','event-video.html','no-material-ai-video.html','mv-portfolio.html'];
+  const pages = ['index.html', ...primaryPages, 'recruit-video.html', 'ai-video-price.html', 'mv-portfolio.html'];
   for (const page of pages) {
     const url = page === 'index.html' ? 'https://framepact.jp/' : canonical(page);
-    const lastmod = portfolioUpdate.includes(page) ? '2026-11-01'
-      : ['training-video.html','corporate-pr-video.html'].includes(page) ? '2026-10-31' : '2026-10-25';
+    const lastmod = '2026-12-16';
     assert.ok(sitemap.includes(`<loc>${url}</loc>\n    <lastmod>${lastmod}</lastmod>`), `${url}: sitemap lastmod`);
   }
 });
@@ -134,11 +132,48 @@ test('XML sitemap lists exactly the indexable HTML pages', () => {
   assert.deepEqual(sitemap.slice().sort(), indexable.slice().sort());
 });
 
-test('consultation links remain available in the header and service previews',()=>{
-  const html=read('index.html'),script=read('framepact-cinema.js');
-  assert.match(html,/<a class="quiet contact-shortcut" href="https:\/\/docs\.google\.com\/forms\/[^"]+" target="_blank" rel="noopener" aria-label="[^"]+別タブ[^"]*"/);
-  assert.match(script,/class="dialog-actions"/);
-  assert.match(script,/href="'\+contactUrl\+'" target="_blank" rel="noopener" aria-label="[^"]+別タブ[^"]*"/);
+test('consultation links remain available in the header, gallery and service pages',()=>{
+  const html=read('index.html');
+  const form=firstMatch(html,/<a class="quiet contact-shortcut" href="(https:\/\/docs\.google\.com\/forms\/[^"]+)" target="_blank" rel="noopener" aria-label="[^"]+別タブ[^"]*"/,'header inquiry');
+  const cards=html.match(/<a [^>]*data-cta-location="homepage_card"[^>]*>/g);
+  assert.equal(cards.length,6);
+  for(const tag of cards) assert.ok(tag.includes('href="'+form+'" target="_blank" rel="noopener"'));
+  for(const page of [...primaryPages,'recruit-video.html','ai-video-price.html']){
+    const content=read(page);
+    const group=firstMatch(content,/<div class="page-hero-actions">([\s\S]*?)<\/div>/,page);
+    assert.ok(group.includes('href="'+form+'" target="_blank" rel="noopener"'),page);
+    assert.match(group,/aria-label="[^"]+別タブ[^"]*"/);
+    assert.match(content,/class="decision-links"/);
+  }
+});
+
+test('home title, service plans and visible works agree with the search graph',()=>{
+  const html=read('index.html');
+  const graph=JSON.parse(firstMatch(html,/<script type="application\/ld\+json">([\s\S]+?)<\/script>/,'home schema'))['@graph'];
+  const entity=type=>graph.find(node=>node['@type']===type);
+  const page=entity('WebPage');
+  assert.equal(page.url,'https://framepact.jp/');
+  assert.equal(meta(html,'property','og:url'),page.url);
+  assert.equal(firstMatch(html,/<title>([^<]+)<\/title>/,'home title'),page.name);
+  assert.equal(meta(html,'property','og:title'),page.name);
+  assert.equal(meta(html,'name','description'),page.description);
+  assert.equal(meta(html,'name','twitter:description'),page.description);
+  assert.equal(meta(html,'property','og:description'),page.description);
+  assert.equal(entity('VideoObject').duration,'PT41S');
+  const plans=entity('Service').hasOfferCatalog.itemListElement;
+  assert.deepEqual(plans.map(p=>p.priceSpecification.minPrice),[150000,300000,450000]);
+  for(const p of plans){
+    assert.equal(p.priceSpecification.valueAddedTaxIncluded,false);
+    assert.equal(p.priceSpecification.priceCurrency,'JPY');
+    assert.ok(html.includes('<h3>'+p.itemOffered.name+'</h3>'));
+    assert.ok(html.includes('<b>'+p.priceSpecification.minPrice/10000+'</b>万円〜'));
+  }
+  const works=entity('ItemList').itemListElement;
+  assert.equal(works.length,6);
+  for(const w of works){
+    assert.ok(html.includes('id="'+new URL(w.url).hash.slice(1)+'"'));
+    assert.ok(html.includes('<h3>'+w.name+'</h3>'));
+  }
 });
 
 
