@@ -614,3 +614,81 @@ main `f5c5266e0ecb5a4922480d5e2a898cdb76166dd7` の `business/`、`planning/`、
 ### 2026-12-13 オーナー公開指示
 
 PR #113 の PLAN-20261214-001〜003 をオーナーの「公開までやって」により採用・原稿制作・Web公開実装・PRマージ・本番公開の対象として記録。003をapprovedへ移行。3件の原稿・レビュー・HTMLを作成。CIと本番確認はPRの実際の結果で判定する。X・note・他候補は変更しない。
+
+## 2026-12-20 週次企画候補（オーナー判断待ち）
+
+依頼元タスク: `weekly_planning:WEEK-2026-12-21`。対象週は2026-12-21開始。main `a99ebb4dd9c6fb882ba71f30ba677274869806fd` を固定し、調査対象は原則2026-11-20〜2026-12-20（日本時間）。直近30日の公式発表と、企業担当者の発注前に長期有用な問いを評価した。候補10件から推奨2件。週3本は目標でありノルマではないため、既存記事・未処理企画との重複と承認滞留を避け3件目を追加しない。
+
+下表は定性的評価で、検索ボリューム、順位、AI検索シェア、商談率の実測スコアではない。
+
+| 企画ID / 候補 | 公開根拠 | FRAMEPACTとの関係 | 企業担当者の実務課題 | 問い合わせへの近さ | CTA / 判断 |
+|---|---|---|---|---|---|
+| `PLAN-20261221-001` 企業PR動画のKPIは発注前にどう決める？再生・CTA・問い合わせを分ける設計 | Google Ads 2026-12-10、GA4・YouTube公式定義 | 高 | 高 | 高 | 企業PR・会社紹介動画 / 推奨1 |
+| `PLAN-20261221-002` 展示会動画を発注する前に会場へ確認すること | FRAMEPACT承認済み正本・公開サービス | 高 | 高 | 高 | 展示会向けAI動画制作 / 推奨2 |
+| AI動画の見積で入力動画・参照素材・解像度をどう確認するか | Runway Dev 2026-12-18 | 高 | 高 | 高 | 保留。公開済み見積もり記事、納品仕様、料金正本との境界が狭く、現行クレジット単価を自社原価へ一般化できない |
+| 多言語研修動画の発音・字幕・地域音声・承認者 | Google Vids 2026-12-18、Vimeo Enterprise 2026-12-01 | 高 | 高 | 中〜高 | 保留。未処理のAIナレーション承認企画と字幕記事に近く、承認滞留を増やさない |
+| 長い単一生成と短いカット分割をどう選ぶか | Google Flow 2026-12-15、Runway Dev 2026-12-18 | 高 | 中〜高 | 中 | 保留継続。前週評価済み。生成カット台帳・見積もり・構成記事との役割分離が不足 |
+| Google Docs・PDFから動画化するときの種類・尺・画像確認 | Google Vids 2026-12-17 | 高 | 高 | 中 | 見送り。`document-to-video-summary-governance.html`と研修外注準備記事に検索意図が重複 |
+| AI広告動画のマスター素材と派生比率をKPIから決める | Google Ads 2026-12-10、Google Flow 2026-12-15 | 高 | 高 | 中〜高 | 単独不採用。目的と指標は推奨1へ統合。比率・媒体展開は既存`multi-platform-video-production.html`が所有 |
+| AI動画制作を内製と外注のどちらにするか | Google Vids、Adobe組織管理、Google Flow | 高 | 高 | 高 | 保留。外注チェック、制作会社比較、AI対従来制作の3記事とカニバリが強い。新規より既存統合・改稿を優先 |
+| 社内で生成AI動画を扱う前の管理者設定・利用ルール | Adobe 2026-12-16 | 中〜高 | 高 | 低〜中 | 保留。Premiere / After Effectsの管理機能は2027年春予定で、実装済みと断定できない |
+| 社内動画ライブラリをAI検索できるようにする設計 | Vimeo Enterprise 2026-12-01 / 12-08更新 | 中 | 中 | 低 | 見送り。制作発注より動画管理基盤へ寄り、FRAMEPACTの承認済み提供範囲とCTAから遠い |
+
+### 推奨理由
+
+- 推奨1は、企業PR動画の構成・素材・媒体展開では未回答だった「発注前に目的と成果指標をどう分けるか」を所有する。接触、視聴、行動、相談、事業成果を分け、CTAクリック、フォーム送信、実受信、有効相談、商談、受注を同じ成果として扱わない
+- 推奨2は、展示会動画の一般的な仕様説明ではなく、構成・編集へ入る前に会場・主催者・AV担当へ誰が何を確認し、回答を制作条件へどう渡すかを所有する。映り込み除去、納品ファイル全般、媒体展開を再制作しない
+- 主CTAは企業PR・会社紹介動画と展示会向けAI動画制作へ分散。直近の企業向けAI動画制作CTAへの偏りを避ける
+- 3本目は追加せず、見積もり・多言語音声・長尺生成の既存企画との重複と承認滞留を増やさない
+- 一般的なAIニュースやツール機能一覧ではなく、企業担当者が発注前に実際に使える判断表を独自価値にした
+
+### 公式一次情報・正本
+
+確認日は `2026-12-20`。推奨企画は執筆開始時と公開前にも再検証する。
+
+- Google Ads & Commerce「Spark new demand in 2027 with December’s Demand Gen Drop」（公開2026-12-10）  
+  https://blog.google/products/ads-commerce/demand-gen-drop-december-2026/
+- Google Analytics Help「[GA4] Recommended events」（確認2026-12-20）  
+  https://support.google.com/analytics/answer/9267735
+- YouTube Help「Check your YouTube thumbnail impressions and watch time」「Get started with YouTube Insights」（確認2026-12-20）  
+  https://support.google.com/youtube/answer/9314486  
+  https://support.google.com/youtube/answer/9002587
+- Google Labs「A more helpful creative agent in Google Flow」（公開2026-12-15）  
+  https://blog.google/innovation-and-ai/models-and-research/google-labs/google-flow-agent-preview/
+- Google Workspace Updates「Turn Google Docs and PDFs into higher-quality, customizable videos with Google Vids」（公開2026-12-17）  
+  https://workspaceupdates.googleblog.com/2026/12/turn-google-docs-and-pdfs-into-higher-quality-customizable-videos-with-Google-Vids.html
+- Google Workspace Updates「Choose from 200+ regional voices for voiceovers in Google Vids」（公開2026-12-18）  
+  https://workspaceupdates.googleblog.com/2026/12/choose-from-200-regional-voices-for-voiceovers-in-Google-Vids.html
+- Runway Dev Changelog（2026-12-18 Seedance 2.6ほか）  
+  https://docs.dev.runwayml.com/changelog/
+- Adobe Blog「Expanding choice, control and transparency over generative AI across Creative Cloud」（公開2026-12-16）  
+  https://blog.adobe.com/en/publish/2026/12/16/expanding-choice-control-transparency-over-generative-ai-across-creative-cloud
+- Vimeo Enterprise「Enterprise November update」（公開2026-12-01、更新2026-12-08）  
+  https://vimeo.com/blog/post/enterprise-november-update
+- FRAMEPACT公開サービスページと `business/framepact-service-facts.md`（main `a99ebb4dd9c6fb882ba71f30ba677274869806fd`）
+
+アクセスできた公式一次情報と承認済みFRAMEPACT正本だけを候補評価に使用した。第三者情報、アクセス不可、日付不明の事項は事実根拠にしていない。早期アクセス、ベータ、将来予定、変動するクレジット単価を一般提供・自社採用・自社原価・品質保証へ変換しない。
+
+### 検索起点・Private観測・導線の確認
+
+- 4検索テーマを重ね、企業PR・広告と展示会用途から2件を選定した。毎週4テーマを均等に扱うノルマにはしない
+- 認可済みPrivate日次観測は2026-12-19版を確認したが、AI検索・Discover専用指標は未取得。未取得を0扱いせず、Privateの実検索語・実数・本文をPublicへ転記していない
+- 公開済みHTML、`column.html`、sitemap、企画・原稿・媒体台帳、open PRを照合。対象週の既存job、同名branch、PR、active/stale lockは開始時になかった
+- 推奨1は企業PRのKPI設計、推奨2は制作前の会場確認を所有し、既存記事と役割を分離した
+- 各企画に実在する主CTA、読者段階、独自表、28日・90日の観測指標と分母を記録した
+- X・noteの展開案、本文、キュー、既存承認・公開状態は変更していない
+
+### 担当・内部レビュー
+
+- 固定main: `a99ebb4dd9c6fb882ba71f30ba677274869806fd`
+- 主担当: コンテンツ企画
+- 最小限の補助担当: リサーチ、SEO、グロース
+- 進行・引き継ぎ: 統括秘書
+- 独立レビュー: 公式一次情報調査、SEO・重複・CTA監査、編集長・よっしーAI基準を別エージェントで実施
+- 推奨1は独立レビューで採用推奨。一般的な効果測定から、発注前の5段階KPI設計へ修正
+- 推奨2は初回レビューで既存ページとの重複を指摘。完成後の再生確認ではなく、構成・編集前の会場確認と回答の受け渡し表へ限定し、2巡目で条件付き採用推奨へ収束
+- 編集長: 推奨1は採用推奨、推奨2はスコープ修正後に採用推奨
+- よっしーAI基準: 2件とも `recommend_with_conditions`。高付加価値の企業相談へ近く、低単価量産・未確認実績・成果保証を含まない
+- 未解決: 実検索需要、公開後の相談寄与、執筆時点の公式定義、個別展示会の会場・機器仕様。企画承認後の工程で再確認する
+
+企画2件とも未承認。オーナー判断は `PLAN-20261221-001` と `PLAN-20261221-002` をそれぞれ `採用 / 修正 / 保留 / 却下` のいずれにするか。原稿作成、HTML化、公開、投稿、予約、PRマージは行っていない。
