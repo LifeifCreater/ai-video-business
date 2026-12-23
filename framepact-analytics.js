@@ -92,6 +92,7 @@
     gtag('event', 'portfolio_view', values);
   }
   document.addEventListener('click', function (event) {
+    if (event.defaultPrevented) return;
     const link = event.target.closest && event.target.closest('a[href]');
     if (!link) return;
     let url;
@@ -106,6 +107,13 @@
     gtag('event', 'contact_form_click', values);
     visit.lastSeen = Date.now();
     write('sessionStorage', SESSION, JSON.stringify(visit));
+  });
+  // Keep first-party form stages separate from outbound clicks or sales outcomes.
+  document.addEventListener('framepact:inquiry', function (event) {
+    const d = event.detail || {};
+    if (!['inquiry_open','inquiry_start','inquiry_saved','inquiry_error'].includes(d.stage)) return;
+    const context = portfolioContext(d.portfolioId, d.placement);
+    gtag('event', d.stage, Object.assign(params(), {contact_channel:'website'}, context || {}));
   });
   // Count actual dialog openings, including #price links, not merely button clicks.
   document.addEventListener('framepact:pricing-view', function () {

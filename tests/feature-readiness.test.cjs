@@ -47,7 +47,7 @@ test('feature readiness contents and references resolve to unique local anchors'
   assert.ok(html.includes('role="region" tabindex="0" aria-labelledby="checklist-caption"'));
   assert.equal((html.match(/class="related-card"/g) || []).length, 2);
   assert.ok(html.includes('id="contact" href="https://docs.google.com/forms/'));
-  assert.ok(html.includes('src="/framepact-analytics.js?v=20261010"'));
+  assert.ok(html.includes('src="/framepact-analytics.js?v=20261223"'));
 });
 
 test('feature readiness implementation keeps social promotion paused', () => {

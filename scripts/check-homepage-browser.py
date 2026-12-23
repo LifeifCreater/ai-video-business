@@ -4,6 +4,8 @@ import functools
 import http.server
 import os
 from pathlib import Path
+import subprocess
+import sys
 import threading
 
 from playwright.sync_api import sync_playwright, expect
@@ -263,3 +265,6 @@ try:
 finally:
     server.shutdown()
     server.server_close()
+
+# Synthetic requests only. Exercise the opt-in form and unchanged fallback separately.
+subprocess.run([sys.executable, str(ROOT / "scripts/check-inquiry-browser.py")], check=True)

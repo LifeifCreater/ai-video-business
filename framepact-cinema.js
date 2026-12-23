@@ -80,6 +80,7 @@ motion.addEventListener('change',() => {
   if (motion.matches) { wanted = false; syncPlayback(); }
 });
 document.addEventListener('visibilitychange',syncPlayback);
+document.addEventListener('framepact:inquiry-visibility',syncPlayback);
 let observeHero;
 try {
   observeHero = new IntersectionObserver(([entry]) => {
@@ -103,7 +104,7 @@ function openDialog(dialog) {
   dialog.scrollTop = 0;
   if (dialog === pricing) document.dispatchEvent(new Event('framepact:pricing-view'));
 }
-$$('dialog').forEach(dialog => {
+$$('dialog:not(#fp-inquiry)').forEach(dialog => {
   dialog.querySelector('.dialog-close').addEventListener('click',() => dialog.close());
   dialog.addEventListener('click',event => {
     if (event.target !== dialog) return;
@@ -126,7 +127,7 @@ attachTrigger('#open-index',menu);
 attachTrigger('[data-info="pricing"]',pricing);
 menu.querySelectorAll('a').forEach(link => link.addEventListener('click',() => menu.close()));
 window.addEventListener('hashchange',() => {
-  $$('dialog[open]').forEach(dialog => dialog.close());
+  $$('dialog[open]:not(#fp-inquiry)').forEach(dialog => dialog.close());
   revealLinkedWork();
 });
 
@@ -182,7 +183,8 @@ function showWork(index) {
   const consult = $('#film-consult');
   consult.dataset.portfolioId = work.portfolioId;
   consult.dataset.ctaLocation = 'homepage_dialog';
-  consult.setAttribute('aria-label',work.reference + 'を参考に無料相談する（Googleフォーム・別タブ）');
+  consult.setAttribute('aria-label',work.reference + 'を参考に無料相談する' +
+    (consult.hasAttribute('aria-haspopup') ? '（サイト内）' : '（Googleフォーム・別タブ）'));
   const media = document.createElement(work.youtube ? 'iframe' : 'video');
   if (work.youtube) {
     media.src = 'https://www.youtube-nocookie.com/embed/' + work.youtube + '?autoplay=1&rel=0';
@@ -221,7 +223,8 @@ async function copyText(field,status,afterCopy) {
     }
     return;
   }
-  if (field.value === text) status.textContent = 'コピーしました。フォームのご相談内容に貼り付けてください。';
+  if (field.value === text) status.textContent = document.querySelector('#fp-inquiry')
+    ? 'コピーしました。' : 'コピーしました。フォームのご相談内容に貼り付けてください。';
   if (afterCopy) afterCopy();
 }
 $('#copy-reference').addEventListener('click',() => {
