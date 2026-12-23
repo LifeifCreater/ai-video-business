@@ -92,12 +92,45 @@ test('priority pages link to the existing form and keep tracking as an outbound 
 });
 
 test('modified pages have fresh sitemap lastmod entries', () => {
-  const sitemap = read('sitemap.xml');
-  const pages = ['index.html', ...primaryPages, 'recruit-video.html', 'ai-video-price.html', 'mv-portfolio.html'];
+  const sitemap = read('sitemap.xml').replace(/<\/loc>\s*<lastmod>/g, '</loc><lastmod>');
+  const pages = ['index.html', ...primaryPages, 'recruit-video.html', 'ai-video-price.html', 'mv-portfolio.html',
+    'ai-video-quote-generation-variants.html', 'corporate-pr-video-storyboard.html', 'what-is-ai-video-production.html'];
   for (const page of pages) {
     const url = page === 'index.html' ? 'https://framepact.jp/' : canonical(page);
-    const lastmod = '2026-12-16';
-    assert.ok(sitemap.includes(`<loc>${url}</loc>\n    <lastmod>${lastmod}</lastmod>`), `${url}: sitemap lastmod`);
+    const lastmod = page === 'mv-portfolio.html' ? '2026-12-16' : '2026-12-24';
+    assert.ok(sitemap.includes(`<loc>${url}</loc><lastmod>${lastmod}</lastmod>`), `${url}: sitemap lastmod`);
+  }
+});
+
+test('pricing, FAQs and metadata use the same cut and revision policy', () => {
+  for (const page of fs.readdirSync(root).filter(name => name.endsWith('.html'))) {
+    const text = read(page).replace(/<[^>]*>/gu, '').normalize('NFKC').replace(/\s+/gu, '');
+    assert.doesNotMatch(text, /生成(?:映像|カット)?(?:6|12)カット(?:まで|以内)|最大[23]カット|修正(?:は)?2回|部分(?:的な)?再生成(?:修正)?(?:は)?1回|2回まで修正/u, page);
+  }
+  const home = read('index.html');
+  const prices = read('ai-video-price.html');
+  assert.ok(home.includes('href="/ai-video-price.html#edit-example"'));
+  assert.ok(prices.includes('id="edit-example"'));
+  for (const html of [home, prices]) {
+    assert.match(html, /カット数に一律の上限はありません/u);
+    assert.match(html, /14本の映像素材を39カット/u);
+  }
+  assert.match(prices, /11本を35カット/u);
+  for (const page of ['index.html', 'ai-video-price.html', ...primaryPages, 'recruit-video.html',
+      'what-is-ai-video-production.html', 'ai-video-quote-generation-variants.html']) {
+    const html = read(page);
+    assert.match(html, /5回にわたって修正した例/u, page);
+    assert.doesNotMatch(html, /5回まで無料|修正無制限/u, page);
+    const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/g)];
+    const visible = html.split(/<body\b/).at(-1).replace(/<[^>]+>/gu, '');
+    for (const schema of schemas) {
+      for (const item of JSON.parse(schema[1])['@graph'] ?? []) {
+        if (item['@type'] !== 'FAQPage') continue;
+        for (const faq of item.mainEntity.filter(q => q.name.includes('修正'))) {
+          assert.ok(visible.includes(faq.acceptedAnswer.text), page);
+        }
+      }
+    }
   }
 });
 
