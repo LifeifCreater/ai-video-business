@@ -223,7 +223,7 @@ async function copyText(field,status,afterCopy) {
     }
     return;
   }
-  if (field.value === text) status.textContent = document.querySelector('#fp-inquiry')
+  if (field.value === text) status.textContent = document.querySelector('#fp-inquiry #fp-request')
     ? 'コピーしました。' : 'コピーしました。フォームのご相談内容に貼り付けてください。';
   if (afterCopy) afterCopy();
 }

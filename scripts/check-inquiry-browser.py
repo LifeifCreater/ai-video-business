@@ -2,6 +2,7 @@
 """Exercise real inquiry UI on a mocked production origin; no external requests or real sends."""
 import argparse
 import os
+import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -12,6 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://framepact.jp"
 API = ORIGIN + "/api/inquiries"
 GOOGLE = "https://docs.google.com/forms/d/e/1FAIpQLSeS-G-8U9p5-zMiFGaH3Y0TZjswVbvKOLl1Rg1_uK2GKw0blg/viewform"
+EMBED = GOOGLE + "?embedded=true"
+CSP = next(line.split(":", 1)[1].strip() for line in (ROOT / "_headers").read_text().splitlines()
+           if line.strip().lower().startswith("content-security-policy:"))
 EMAIL = "fixture-contact@invalid.example"
 NAME = "架空問合せ担当者"
 MESSAGE = "テスト専用のお問い合わせ。制作時期は未定です。"
@@ -20,7 +24,9 @@ SHORTCUT = "header .contact-shortcut"
 
 class Mocks:
     def __init__(self, enabled):
+        # None uses unmodified production HTML. Only boolean cases opt into the future inbox.
         self.enabled = enabled
+        self.embeds = 0
         self.probes = 0
         self.posts = []
         self.pending = []
@@ -29,6 +35,11 @@ class Mocks:
     def route(self, route):
         req = route.request
         url = urlsplit(req.url)
+        if (self.enabled is None and req.url == EMBED and req.method == "GET"
+                and req.is_navigation_request()):
+            self.embeds += 1
+            return route.fulfill(content_type="text/html; charset=utf-8",
+                                 body='<label>テスト入力<input id="mock-answer"></label>')
         if req.url == API:
             if req.method == "GET":
                 self.probes += 1
@@ -42,6 +53,14 @@ class Mocks:
         if req.method == "GET" and req.url.startswith(ORIGIN + "/"):
             path = (ROOT / (url.path.lstrip("/") or "index.html")).resolve()
             if path.parent == ROOT and path.suffix in {".html", ".css", ".js"} and path.is_file():
+                if path.suffix == ".html":
+                    html = path.read_text(encoding="utf-8")
+                    if self.enabled is not None:
+                        html, tags = re.subn(r'<script\b(?=[^>]*\bsrc="/framepact-contact\.js[?"])',
+                                             '<script data-inbox="1"', html)
+                        assert tags == 1, "Missing or duplicate contact script in fixture"
+                    return route.fulfill(body=html, content_type="text/html; charset=utf-8",
+                                         headers={"Content-Security-Policy": CSP})
                 return route.fulfill(path=path)
         # Deliberately no continue_ or route.fetch, including for GA, media and Google Forms.
         route.abort()
@@ -69,6 +88,44 @@ def open_dialog(page, link):
         d.getBoundingClientRect().left>=-1 && document.documentElement.scrollWidth<=innerWidth+1""")
     assert len(page.context.pages) == 1
     return dialog
+
+
+def check_embedded(page, mock):
+    header = page.locator(SHORTCUT)
+    assert mock.probes == mock.embeds == 0, "Do not contact the inbox or load Google Forms at page load"
+    assert "contact_form_click" not in events(page)
+    dialog = open_dialog(page, header)
+    iframe = dialog.locator("iframe[title]")
+    expect(iframe).to_be_visible()
+    expect(iframe).to_have_attribute("src", EMBED)
+    assert iframe.get_attribute("title").strip()
+    fallback = dialog.locator(f'a[href="{GOOGLE}"]')
+    expect(fallback).to_be_visible()
+    expect(fallback).to_have_attribute("target", "_blank")
+    assert "noopener" in fallback.get_attribute("rel").split()
+    close = dialog.locator("button.fp-x")
+    expect(close).to_be_visible()
+    answer = dialog.frame_locator("iframe[title]").locator("#mock-answer")
+    answer.fill(MESSAGE)
+    assert events(page).count("contact_form_click") == 1
+    close.focus()
+    page.keyboard.press("Escape")
+    expect(dialog).to_be_hidden()
+    expect(header).to_be_focused()
+    open_dialog(page, page.locator('#works a[data-portfolio-id="mv-1"]'))
+    expect(answer).to_have_value(MESSAGE)
+    assert "女騎士" in dialog.locator(".fp-example").text_content()
+    expect(dialog.locator("button.fp-copy")).to_have_count(1)  # Can be collapsed on phones.
+    assert events(page).count("contact_form_click") == 2
+    close.click()
+    expect(dialog).to_be_hidden()
+    open_dialog(page, header)
+    expect(answer).to_have_value(MESSAGE)
+    assert mock.embeds == 1, "Reopening must not reload the embedded form"
+    assert not mock.probes and not mock.posts
+    assert events(page).count("contact_form_click") == 3
+    assert "inquiry_saved" not in events(page)
+    check_no_leaks(page, mock)
 
 
 def check_enabled(page, mock):
@@ -138,8 +195,11 @@ def check(browser, width, height, enabled):
     page.on("pageerror", lambda error: errors.append(str(error)))
     try:
         page.goto(ORIGIN + "/", wait_until="networkidle")
-        assert mock.probes, "No inquiry availability probe on the homepage"
-        if enabled:
+        if enabled is not None:
+            assert mock.probes, "No inquiry availability probe on the homepage"
+        if enabled is None:
+            check_embedded(page, mock)
+        elif enabled:
             check_enabled(page, mock)
         else:
             link = page.locator(SHORTCUT)
@@ -168,6 +228,6 @@ if __name__ == "__main__":
             "--disable-background-networking", "--host-resolver-rules=MAP * ~NOTFOUND"
         ])
         for size in [(375, 667), (1440, 900)]:
-            for available in (False, True):
+            for available in (None, False, True):
                 check(chromium, *size, available)
         chromium.close()

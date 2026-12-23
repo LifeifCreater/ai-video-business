@@ -3,9 +3,8 @@
 ## 実装状態
 
 - サイトの計測対象ページは共通の `framepact-analytics.js` を使用する。
-- サイト内の制作相談は別経路。設定、有効化、非公開台帳、通知と切り戻しは [受付手順](../../server/README.md) を参照。既存のGoogleフォームとその集計には書き込まない。
-- `inquiry_open` は表示、`inquiry_start` は最初の入力、`inquiry_error` は受付未確認（実際の保存失敗とは限らない）、`inquiry_saved` は保存確認。受付IDや入力内容を送信せず、保存・有効相談・商談・受注を区別する。計測除外や通信断があるため実件数は台帳で確認する。既存のクリックとの単純な増減比較や合算はしない。
-- `contact_form_click` はGoogleフォームへのクリックのみ。実際の送信成功を表す `generate_lead` をブラウザのクリックから作らない。
+- `contact_form_click` はGoogleフォームへのクリック。サイト内で開いた場合は `contact_channel=google_forms_embed`、直リンクは `google_forms`。ダイアログ内の「別タブで開く」は二重に数えない。クリックは埋め込みの読み込み成功・入力開始・回答完了を証明しない。ブラウザは回答を読まず、クリックから `generate_lead` を生成しない。実際の件数は回答記録で照合する。
+- 将来用の短いフォームと専用台帳は未稼働。[受付手順](../../server/README.md) に従い別途有効化した場合のみ、`inquiry_open` は表示、`inquiry_start` は最初の入力、`inquiry_error` は受付未確認、`inquiry_saved` は保存確認。受付IDや入力内容を送信せず、保存・有効相談・商談・受注を区別する。クリックとの単純な増減比較や合算はしない。
 - 料金ページとトップページ内の料金ダイアログは `pricing_view` で計測する。ダイアログは実際に開いた時の `framepact:pricing-view` 通知だけで記録し、ボタンクリックと `/#price` の直接リンク・ハッシュ遷移を同じ経路で扱う。ボタンの汎用クリックとの二重計測はしない。
 - クリックには `source_page`, `landing_page`, `observed_referrer`, `contact_channel`, `click_time_utc`, `measurement_version` を付ける。
 - `observed_referrer` はブラウザで観測した参照元の分類であり、GA4のセッション帰属を置き換えない。入口情報の保存はタブ単位で30分のページ間非活動後に更新。GA4セッションの厳密な再現ではない。

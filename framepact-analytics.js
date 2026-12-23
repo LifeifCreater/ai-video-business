@@ -91,22 +91,29 @@
     if (portfolioViewIds.includes(id)) values.portfolio_id = id;
     gtag('event', 'portfolio_view', values);
   }
-  document.addEventListener('click', function (event) {
-    if (event.defaultPrevented) return;
-    const link = event.target.closest && event.target.closest('a[href]');
-    if (!link) return;
-    let url;
-    try { url = new URL(link.href); } catch (_) { return; }
-    if (url.origin + url.pathname !== FORM) return;
+  function formClick(channel, id, placement) {
     const values = params();
-    values.contact_channel = 'google_forms';
+    values.contact_channel = channel;
     values.click_time_utc = new Date().toISOString();
-    const data = link.dataset || {};
-    const context = portfolioContext(data.portfolioId, data.ctaLocation);
+    const context = portfolioContext(id, placement);
     if (context) Object.assign(values, context);
     gtag('event', 'contact_form_click', values);
     visit.lastSeen = Date.now();
     write('sessionStorage', SESSION, JSON.stringify(visit));
+  }
+  document.addEventListener('click', function (event) {
+    if (event.defaultPrevented) return;
+    const link = event.target.closest && event.target.closest('a[href]');
+    if (!link || link.classList?.contains('fp-direct')) return;
+    let url;
+    try { url = new URL(link.href); } catch (_) { return; }
+    if (url.origin + url.pathname !== FORM) return;
+    const data = link.dataset || {};
+    formClick('google_forms', data.portfolioId, data.ctaLocation);
+  });
+  document.addEventListener('framepact:google-form-open', function (event) {
+    const d = event.detail || {};
+    formClick('google_forms_embed', d.portfolioId, d.placement);
   });
   // Keep first-party form stages separate from outbound clicks or sales outcomes.
   document.addEventListener('framepact:inquiry', function (event) {

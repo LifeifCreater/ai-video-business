@@ -1,17 +1,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ai-video-business",
-  "main": "server/inquiry.mjs",
-  "ratelimits": [
-    { "name": "INQUIRY_RATE", "namespace_id": "7122301", "simple": { "limit": 5, "period": 60 } }
-  ],
   "compatibility_date": "2026-07-27",
   "observability": {
     "enabled": true
   },
   "assets": {
-    "binding": "ASSETS",
-    "run_worker_first": ["/api/inquiries"],
     "directory": ".",
     "html_handling": "none"
   },

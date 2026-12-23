@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {createHmac, randomBytes, randomUUID} = require('node:crypto');
-const {readFileSync} = require('node:fs');
+const {readFileSync, readdirSync} = require('node:fs');
 const {resolve} = require('node:path');
 const vm = require('node:vm');
 const read = file => readFileSync(resolve(__dirname, '..', file), 'utf8');
@@ -166,6 +166,22 @@ test('wrong, malformed, failed or timed-out acknowledgements never return succes
   assert.ok(log.every(fn=>fn.mock.callCount()===0));
 });
 
+test('public consultation pages share one lazy Google intake without activating the private API', () => {
+  const url = read('index.html').match(/href="(https:\/\/docs\.google\.com\/forms\/[^"]+)"/)[1];
+  let pages = 0;
+  for (const file of readdirSync(resolve(__dirname, '..')).filter(f=>f.endsWith('.html'))) {
+    const source = read(file);
+    assert.doesNotMatch(source, /<script\b[^>]*\bdata-inbox\b/i, file);
+    assert.doesNotMatch(source, /<iframe\b[^>]*docs\.google\.com\/forms/i, file);
+    if (file==='privacy.html' || !source.includes('href="'+url+'"')) continue;
+    assert.equal((source.match(/<script\b[^>]*src="\/framepact-contact\.js[?"]/g)||[]).length,1,file);
+    assert.equal((source.match(/<link\b[^>]*href="\/framepact-contact\.css[?"]/g)||[]).length,1,file);
+    pages++;
+  }
+  assert.ok(pages>=39);
+  assert.match(read('_headers'),/frame-src [^;]*https:\/\/docs\.google\.com\/forms\//);
+});
+
 test('inquiry analytics allowlist stages and work IDs, not form values or double-counted outbound clicks', () => {
   const handlers = {};
   const window = {dataLayer:[]};
@@ -186,6 +202,12 @@ test('inquiry analytics allowlist stages and work IDs, not form values or double
   assert.equal(events[0][2].portfolio_id,'mv-2');
   assert.equal(events[0][2].cta_location,'homepage_card');
   assert.ok(events.every(row=>row[2].contact_channel==='website'));
+  handlers['framepact:google-form-open']({detail:{...data,portfolioId:'mv-2',placement:'homepage_card'}});
+  handlers.click({target:{closest:()=>({href,classList:{contains:k=>k==='fp-direct'}})}});
+  const embed = window.dataLayer.filter(row=>row[0]==='event').slice(events.length);
+  assert.deepEqual(embed.map(row=>row[1]),['contact_form_click']);
+  assert.equal(embed[0][2].contact_channel,'google_forms_embed');
+  assert.equal(embed[0][2].portfolio_id,'mv-2');
   for (const marker of [data.id,data.name,data.email,data.message,data.work,data.budget])
     assert.ok(!JSON.stringify(window.dataLayer).includes(marker));
 });

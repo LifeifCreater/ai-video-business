@@ -4,8 +4,8 @@
   const api = '/api/inquiries';
   const fallback = 'https://docs.google.com/forms/d/e/1FAIpQLSeS-G-8U9p5-zMiFGaH3Y0TZjswVbvKOLl1Rg1_uK2GKw0blg/viewform';
   const links = [...document.links].filter(a => a.href === fallback);
-  if (!links.length || !window.HTMLDialogElement?.prototype.showModal || !window.crypto?.randomUUID ||
-      !window.AbortSignal?.timeout || document.getElementById('fp-inquiry')) return;
+  if (!links.length || !window.HTMLDialogElement?.prototype.showModal ||
+      document.getElementById('fp-inquiry')) return;
   const works = {
     'brand-pr':'スキンケアブランドの世界観', training:'災害時の行動を伝える研修映像',
     showreel:'FRAMEPACT ショーリール', 'mv-1':'女騎士が開く、重い扉。',
@@ -17,6 +17,113 @@
     '/exhibition-video.html':'展示会・イベント','/mv-portfolio.html':'MV・お祝い'
   };
   const options = (labels) => labels.map(label=>'<option>'+label+'</option>').join('');
+  function bind(open, embedded) {
+    for (const link of links) {
+      link.addEventListener('click',open);
+      link.setAttribute('aria-haspopup','dialog');
+      const label = link.getAttribute('aria-label');
+      if (label) link.setAttribute('aria-label',label.replace('Googleフォーム・別タブ','サイト内'));
+      if (link.textContent.trim()==='お問い合わせ（Googleフォーム）') link.textContent='無料で相談する';
+    }
+    for (const p of document.querySelectorAll('.consultation-help,.contact-note,#contact .fine')) {
+      for (const node of p.childNodes) if (node.nodeType===3) {
+        node.data=node.data.replace('Googleフォームが別タブで開きます。',embedded
+          ? 'このページで入力できます。相談文の例もご用意しています。'
+          : 'このページからご相談いただけます。');
+      }
+    }
+  }
+  // Reuse the approved Google intake. No form values are read or put in URLs.
+  function suggestion(link) {
+    const work = works[link.dataset.portfolioId];
+    if (work) return '「'+work+'」のような雰囲気で映像を作りたいです。費用と制作期間を教えてください。';
+    if (link.closest('#contact') && document.querySelector('.memo #brief') &&
+        document.querySelector('#reference, #purpose, #length')) {
+      const selected = [...document.querySelectorAll('.memo select')].some(s=>s.selectedIndex>0);
+      if (selected) return document.querySelector('.memo #brief').value;
+    }
+    const page = location.pathname.replace(/\.html$/,'');
+    const examples = {
+      '/training-video':'今ある研修資料を動画にしたいです。素材の準備と費用について相談できますか？',
+      '/event-video':'展示会で流す商品紹介映像を検討中です。音声なしで伝わる構成を相談したいです。',
+      '/corporate-pr-video':'会社紹介の映像を企画から相談したいです。撮影なしでも作れますか？',
+      '/recruit-video':'採用ページで仕事の魅力を伝えたいです。どんな映像が合いますか？',
+      '/ai-video-price':'30秒の商品紹介動画を検討しています。概算費用と、見積もりに必要な情報を教えてください。',
+      '/no-material-ai-video':'まだ写真や動画がない段階です。企画からお願いできますか？',
+      '/mv-portfolio':'曲に合わせた映像を作りたいです。構成と費用を相談できますか？'
+    };
+    return examples[page] || '映像を作りたいのですが、内容や予算はまだ未定です。企画と費用の目安を相談できますか？';
+  }
+  function embed() {
+    const dialog = document.createElement('dialog');
+    dialog.id = 'fp-inquiry';
+    dialog.className = 'fp-embedded';
+    dialog.lang = 'ja';
+    dialog.setAttribute('aria-labelledby','fp-title');
+    dialog.innerHTML = `
+      <div class="fp-top">
+        <h2 id="fp-title">映像制作の無料相談</h2>
+        <a class="fp-direct" href="${fallback}" target="_blank" rel="noopener noreferrer">別タブで開く<span aria-hidden="true"> ↗</span></a>
+        <button class="fp-x" type="button" aria-label="相談フォームを閉じる" autofocus>×</button>
+      </div>
+      <details class="fp-hint">
+        <summary>相談文の例を見る・コピーする</summary>
+        <div class="fp-sample">
+          <p class="fp-example"></p>
+          <button class="fp-copy" type="button">例文をコピー</button>
+        </div>
+        <p class="fp-feedback" role="status"></p>
+      </details>
+      <div class="fp-viewport"></div>`;
+    const hint = dialog.querySelector('details');
+    const sample = dialog.querySelector('.fp-example');
+    const feedback = dialog.querySelector('.fp-feedback');
+    const viewport = dialog.querySelector('.fp-viewport');
+    const notify = () => document.dispatchEvent(new Event('framepact:inquiry-visibility'));
+    dialog.querySelector('.fp-x').addEventListener('click',()=>dialog.close());
+    dialog.addEventListener('close',notify);
+    dialog.querySelector('.fp-copy').addEventListener('click',async()=>{
+      const value = sample.textContent;
+      try {
+        await navigator.clipboard.writeText(value);
+        if (sample.textContent===value) feedback.textContent='コピーしました。ご相談内容の欄に貼り付けて、自由に書き換えてください。';
+      } catch {
+        if (!dialog.open || sample.textContent!==value) return;
+        feedback.textContent='上の例文を選択してコピーしてください。';
+        const range = document.createRange();
+        range.selectNodeContents(sample);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+    });
+    function open(e) {
+      const link = e.currentTarget;
+      if (link.href!==fallback || e.defaultPrevented || e.button!==0 || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      sample.textContent = suggestion(link);
+      feedback.textContent = '';
+      hint.open = false;
+      link.closest('dialog[open]')?.close();
+      dialog.showModal();
+      // Only the visitor's first explicit click contacts Google Forms.
+      // Reopening the same form must not clear a partly written response.
+      if (!viewport.firstElementChild) {
+        const frame = document.createElement('iframe');
+        frame.title = 'FRAMEPACT 制作のご相談（Googleフォーム）';
+        frame.referrerPolicy = 'no-referrer';
+        frame.src = fallback+'?embedded=true';
+        viewport.append(frame);
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      notify();
+      document.dispatchEvent(new CustomEvent('framepact:google-form-open',{
+        detail:{portfolioId:link.dataset.portfolioId,placement:link.dataset.ctaLocation}
+      }));
+    }
+    document.body.append(dialog);
+    bind(open,true);
+  }
   async function start() {
     const res = await fetch(api,{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(4000)});
     if (!res.ok || (await res.json())?.enabled !== true) return;
@@ -163,20 +270,11 @@
       }
     });
     document.body.append(dialog);
-    for (const link of links) {
-      link.addEventListener('click',open);
-      link.setAttribute('aria-haspopup','dialog');
-      const label = link.getAttribute('aria-label');
-      if (label) link.setAttribute('aria-label',label.replace('Googleフォーム・別タブ','サイト内'));
-      if (link.textContent.trim()==='お問い合わせ（Googleフォーム）') link.textContent='お問い合わせ';
-    }
-    for (const p of document.querySelectorAll('.consultation-help,.contact-note,#contact .fine')) {
-      for (const node of p.childNodes) if (node.nodeType===3) {
-        node.data=node.data.replace('Googleフォームが別タブで開きます。','このページからご相談いただけます。');
-      }
-    }
+    bind(open,false);
     const note=document.querySelector('.memo > p');
     if (note) note.textContent='選んだ内容は下の「フォームを開く」から引き継げます。ここでは送信されません。';
   }
-  start().catch(()=>{}); // On unavailable config, leave the original destinations untouched.
+  // The static site has no data-inbox flag and never probes the draft API.
+  if (!document.currentScript?.hasAttribute('data-inbox')) embed();
+  else if (window.crypto?.randomUUID && window.AbortSignal?.timeout) start().catch(()=>{});
 })();
