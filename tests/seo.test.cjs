@@ -117,12 +117,12 @@ test('pricing, FAQs and metadata use the same cut and revision policy', () => {
   }
   assert.match(prices, /11本を35カット/u);
   for (const page of ['index.html', 'ai-video-price.html', ...primaryPages, 'recruit-video.html',
-      'what-is-ai-video-production.html', 'ai-video-quote-generation-variants.html']) {
+      'what-is-ai-video-production.html', 'ai-video-quote-generation-variants.html', 'multi-platform-video-production.html']) {
     const html = read(page);
-    assert.match(html, /5回にわたって修正した例/u, page);
-    assert.doesNotMatch(html, /5回まで無料|修正無制限/u, page);
+    assert.doesNotMatch(html, /5回まで無料|修正無制限|5回にわたって修正した例|修正条件は公開用正本で未確定|基本料金に含む修正の回数と範囲は/u, page);
     const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/g)];
     const visible = html.split(/<body\b/).at(-1).replace(/<[^>]+>/gu, '');
+    assert.ok(visible.includes('修正は5回まで基本料金に含まれます。6回目以降の修正や、確定した構成の大幅な変更は別途お見積もりします。'), page);
     for (const schema of schemas) {
       for (const item of JSON.parse(schema[1])['@graph'] ?? []) {
         if (item['@type'] !== 'FAQPage') continue;
