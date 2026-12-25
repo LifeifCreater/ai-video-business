@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedOn": "2026-11-02",
-  "sourceMainSha": "bc2544738c814a1c4870a9611171ea1636ec3fc6",
+  "updatedOn": "2026-12-25",
+  "sourceMainSha": "7e4ec99f8ad2a5c0f3d19e573580f71542f5f4b6",
   "definitionKind": "role_prompts",
-  "memberCount": 17,
+  "memberCount": 18,
   "finalApprover": "owner",
   "coordinatorId": "secretary",
   "commonPolicyPath": "AGENTS.md",
@@ -11,6 +11,17 @@
   "businessTaskTemplatePath": "tasks/business-task-template.md",
   "publicOutputPolicyPath": "business/team-outputs/README.md",
   "privateOutputRoot": null,
+  "operatingModelPath": "agents/operating-model.md",
+  "salesCyclePath": "agents/sales-cycle.md",
+  "privateTemplatePath": "business/team-outputs/blueprint/README.md",
+  "assignments": {
+    "customer_success": "production_producer",
+    "production_preflight": "production_automation_engineer",
+    "coconala_conversion": "growth_cro",
+    "coconala_proposal": "sales_business_development",
+    "product_discovery": "coo",
+    "knowledge_curation": "secretary"
+  },
   "newRoleRuntime": {
     "executionMode": "on_demand",
     "scheduledTasksCreated": false,
@@ -139,6 +150,13 @@
       "name": "AI管理会計・財務担当",
       "group": "finance",
       "definitionPath": "agents/management-accounting.md",
+      "new": true
+    },
+    {
+      "id": "production_automation_engineer",
+      "name": "AI制作自動化エンジニア",
+      "group": "production",
+      "definitionPath": "agents/production-automation-engineer.md",
       "new": true
     }
   ],

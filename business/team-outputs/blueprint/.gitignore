@@ -1,0 +1,6 @@
+# Template mode: records stay ignored until reviewed in the dedicated private repository.
+*
+!/.gitignore
+!/README.md
+!/*/
+!/*/template.md
