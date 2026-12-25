@@ -13,7 +13,19 @@ REGISTER = Path("agents/team-register.json")
 NEW_ROLE_IDS = {
     "sales_business_development", "proposal_estimation", "production_producer",
     "growth_cro", "creative_director", "contracts_rights_risk",
-    "management_accounting", "yossy_ai",
+    "management_accounting", "yossy_ai", "production_automation_engineer",
+}
+CORE_ROLE_IDS = {
+    "coo", "secretary", "researcher", "content_strategist", "content_writer",
+    "seo_specialist", "editor_proofreader", "channel_distribution", "editor_in_chief",
+}
+ASSIGNMENTS = {
+    "customer_success": "production_producer",
+    "production_preflight": "production_automation_engineer",
+    "coconala_conversion": "growth_cro",
+    "coconala_proposal": "sales_business_development",
+    "product_discovery": "coo",
+    "knowledge_curation": "secretary",
 }
 REQUIRED_SECTIONS = (
     "使命", "共通ルール", "入力", "担当範囲と手順", "成果物", "連携",
@@ -22,7 +34,7 @@ REQUIRED_SECTIONS = (
 POLICY_KEYS = (
     "commonPolicyPath", "businessRouterPath", "businessTaskTemplatePath",
     "publicOutputPolicyPath", "ownerDecisionProfilePath", "internalPdcaPath",
-    "ownerDecisionTemplatePath",
+    "ownerDecisionTemplatePath", "operatingModelPath", "salesCyclePath", "privateTemplatePath",
 )
 FALSE_RUNTIME_KEYS = (
     "scheduledTasksCreated", "independentAgentsProvisioned",
@@ -60,7 +72,7 @@ def validate(root: Path, data: object) -> list[str]:
         errors.append("coordinatorId must be secretary")
     if data.get("definitionKind") != "role_prompts":
         errors.append("Definitions must not claim independently provisioned agents")
-    if data.get("privateOutputRoot") is not None:
+    if "privateOutputRoot" not in data or data["privateOutputRoot"] is not None:
         errors.append("Do not commit private workspace locations to this public register")
     runtime = data.get("newRoleRuntime")
     if not isinstance(runtime, dict):
@@ -80,9 +92,10 @@ def validate(root: Path, data: object) -> list[str]:
         target = checked_path(root, data.get(key), errors)
         if target:
             documents.add(target)
-    index = checked_path(root, "agents/README.md", errors)
-    if index:
-        documents.add(index)
+    for path in ("agents/README.md", "agents/prepare-edit.md", "business/services/pilot-flow.md"):
+        index = checked_path(root, path, errors)
+        if index:
+            documents.add(index)
 
     for member in members:
         if not isinstance(member, dict):
@@ -120,6 +133,15 @@ def validate(root: Path, data: object) -> list[str]:
                     errors.append(f"{path}: missing role ID")
     if new_ids != NEW_ROLE_IDS:
         errors.append("New roles differ from the requested specialist and yossy roles")
+    if ids != CORE_ROLE_IDS | NEW_ROLE_IDS:
+        errors.append("Active roster must retain all 18 roles; future roles are not active")
+    if data.get("assignments") != ASSIGNMENTS:
+        errors.append("Business assignments must have a single designated lead")
+    model = root / "agents/operating-model.md"
+    if model.is_file():
+        rows = re.findall(r"^\| `([a-z_]+)` \|", model.read_text(encoding="utf-8"), re.M)
+        if set(rows) != ids or len(rows) != len(members):
+            errors.append("Each role must appear once in the operating model")
     if data.get("ownerCriteriaReviewerId") != "yossy_ai":
         errors.append("ownerCriteriaReviewerId must be yossy_ai")
     if "coo" not in ids or "secretary" not in ids:
