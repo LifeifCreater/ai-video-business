@@ -3,9 +3,9 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const index=fs.readFileSync('column.html','utf8');
 const release=JSON.parse(fs.readFileSync('writing/releases/columns-20261031.json','utf8'));
 function graphs(text){return [...text.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].flatMap(m=>{const x=JSON.parse(m[1]);return x['@graph']||[x];});}
-test('all 28 article links are in HTML and initially readable without JS',()=>{
+test('all 30 article links are in HTML and initially readable without JS',()=>{
  const cards=[...index.matchAll(/<a\b[^>]*class="article-card"[^>]*>/g)].map(m=>m[0]);
- assert.equal(cards.length,28);
+ assert.equal(cards.length,30);
  cards.forEach(c=>assert.doesNotMatch(c,/\bhidden\b/));
  assert.match(index,/id="column-search"/);assert.match(index,/id="column-category"/);
  assert.match(index,/id="column-all"/);assert.match(index,/data-column-controls hidden/);
@@ -89,5 +89,33 @@ test('December 20 columns have matching metadata, discoverability and intact CTA
  const ids=[...text.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
  for(const m of text.matchAll(/href="#([^"]+)"/g))assert.ok(ids.includes(m[1]),m[1]);
  assert.doesNotMatch(text,/編集管理メモ|原稿管理情報|writing\/inbox/);
+ }
+});
+
+test('celebration articles expose matching FAQs, individual quotes and the site inquiry dialog',()=>{
+ const base='https://framepact.jp/';
+ const sitemap=fs.readFileSync('sitemap.xml','utf8');
+ const contact=fs.readFileSync('framepact-contact.js','utf8').match(/const fallback = '([^']+)'/)[1];
+ assert.ok(index.includes('<option value="celebration">結婚式・卒業式</option>'));
+ for(const file of ['wedding-movie.html','graduation-movie.html']){
+  const text=fs.readFileSync(file,'utf8');
+  assert.ok(index.includes('data-category="celebration" href="/'+file+'"'));
+  assert.ok(sitemap.includes('<loc>'+base+file+'</loc>'));
+  const graph=graphs(text), article=graph.find(x=>x['@type']==='Article');
+  assert.equal(article.datePublished,'2026-12-25');
+  assert.equal(article.mainEntityOfPage['@id'],base+file+'#webpage');
+  assert.equal(article.headline,text.match(/<h1[^>]*>([^<]+)<\/h1>/)[1]);
+  assert.ok(text.includes('<link rel="canonical" href="'+base+file+'">'));
+  const questions=graph.find(x=>x['@type']==='FAQPage').mainEntity;
+  assert.ok(questions.length>=2);
+  for(const item of questions){
+   assert.ok(text.includes('<h3>'+item.name+'</h3>'));
+   assert.ok(text.includes('<p>'+item.acceptedAnswer.text+'</p>'));
+  }
+  assert.ok(text.includes('<a class="cta-button" href="'+contact+'"'));
+  assert.ok(text.includes('src="/framepact-contact.js?'));
+  assert.ok(text.includes('href="/mv-portfolio.html#mv-3"'));
+  assert.ok(text.includes('個別にお見積もり'));
+  assert.doesNotMatch(text,/coconala\.com|(?:15|30|45)万円〜|data-inbox/);
  }
 });
