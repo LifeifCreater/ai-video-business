@@ -758,6 +758,23 @@
       "errorSummary": null,
       "retryCount": 0,
       "lastUpdatedAt": "2026-12-20T01:15:00+09:00"
+    },
+    {
+      "jobId": "WEEKLY-PLANNING-WEEK-2026-12-28",
+      "workflowType": "weekly_planning",
+      "sourceId": "WEEK-2026-12-28",
+      "status": "running",
+      "scheduledFor": "2026-12-27T01:00:00+09:00",
+      "startedAt": "2026-12-27T01:00:44.000+09:00",
+      "completedAt": null,
+      "branch": "planning/weekly-2026-12-28",
+      "commitSha": null,
+      "pullRequestUrl": null,
+      "approvalRequired": null,
+      "errorCode": null,
+      "errorSummary": null,
+      "retryCount": 0,
+      "lastUpdatedAt": "2026-12-27T01:00:44.000+09:00"
     }
   ]
 }
