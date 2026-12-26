@@ -699,3 +699,55 @@ PR #113 の PLAN-20261214-001〜003 をオーナーの「公開までやって�
 - PLAN-20261221-001 → WR-20261221-001 → https://framepact.jp/corporate-pr-video-kpi-design.html
 - PLAN-20261221-002 → WR-20261221-002 → https://framepact.jp/exhibition-video-playback-specification.html
 - 投稿・予約・他企画は対象外。上記週次実行の未承認記録は当時の状態。
+
+## 2026-12-27 週次企画（WEEK-2026-12-28）
+
+- 重複キー: `weekly_planning:WEEK-2026-12-28`
+- 評価基準: 企業担当者の発注課題、FRAMEPACTの承認済み提供範囲、相談への近さ、独自価値、既存検索意図との競合。検索量を点数化せず定性的に評価。
+- 固定main: `5f03b2fb3dc12e8043ba8070e22c47ef6c78eb4c`
+- 承認ゲート: planning_owner_approval
+
+| 候補（8件） | 実務課題・相談適合 | 判断 |
+| --- | --- | --- |
+| 架空人物の複数カット横断の一致基準 | 高／高：人物設定・品質の事前合意、比較基準 | 推奨1、PLAN-20261228-001 |
+| 研修動画の納品前の作業再現テスト | 高／高：つまずき・原因・検収の具体化 | 推奨2、PLAN-20261228-002、範囲限定 |
+| 修正回数・範囲の見積前整理 | 高／高：修正分担 | 見送り、既存生成案数・価格記事と段階承認企画に競合 |
+| 時間指定フィードバック | 高／中：修正箇所の伝達 | 見送り、既存タイムコード企画と競合 |
+| AIによる商品3Dモデル制作 | 中／未確認 | 見送り、承認済み提供範囲が確認できない |
+| 季節限定のAI動画ツール無料枠 | 低／低 | 見送り、一時的オファー・低単価誘引は長期相談に不適 |
+| 多言語のナレーション・字幕制作 | 中／中 | 見送り、既存関連企画との意図重複を解消できない |
+| 既存文書の動画化・要点整理 | 高／中 | 見送り、公開済み文書動画化・要約ガバナンスと競合 |
+
+### 推奨企画（2件）
+
+- [PLAN-20261228-001](drafts/PLAN-20261228-001-ai-video-character-consistency.md): 架空人物の複数カット横断の判断表。企業向けAI動画制作を主CTA。過去の挿入カット管理、素材・見積記事と分離。採用推奨。
+- [PLAN-20261228-002](drafts/PLAN-20261228-002-training-video-acceptance-pilot.md): 納品前の模擬作業試行と原因分類・修正・再確認の表。研修・マニュアル動画制作を主CTA。既存の研修構成・発注準備・ファイル検収と分離。条件付き採用推奨。
+- 3件目は追加しない。週3本は公開目標であり、重複企画の追加や承認滞留を正当化しない。
+
+### 一次情報・検索起点の確認
+
+公式・承認済み資料の確認日は2026-12-27 JST。採用企画の公開日・対象版・再確認期限は各企画本文に記録。
+
+- Google Flow / Nano Banana 3（2026-12-08）: https://blog.google/innovation-and-ai/models-and-research/google-labs/google-flow-nano-banana-3/
+- Google Flow agent preview（2026-12-15）: https://blog.google/innovation-and-ai/models-and-research/google-labs/google-flow-agent-preview/
+- Runway開発者Changelog（2026-12-21のMuse Video 2更新）: https://docs.dev.runwayml.com/changelog/
+- Synthesia（2026-12-18、12-14）: https://www.synthesia.io/updates/resume-videos-right-where-you-left-off および https://www.synthesia.io/updates/pull-learner-results-with-the-analytics-api
+- CDC Quality Training Standards（原公開2024-05-15、2026-10-01更新／レビュー）: https://www.cdc.gov/training-development/php/qts/
+- CDC学習と業務への転移の評価（2024-10-28）: https://www.cdc.gov/training-development/php/about/evaluate-training-measuring-effectiveness.html
+- Google Vidsの12/16季節限定オファー（見送り候補の背景のみ）: https://blog.google/products-and-platforms/products/workspace/vids-25-videos-offer/
+
+公開済みHTML、column、sitemap（44 URL）、企画・原稿・媒体・公開キュー台帳、open PR（#118は既存成果物照合、#48はSearch Console）を固定mainで確認した。直近公開の企業PR KPI・展示会再生仕様とは異なる読者課題およびCTAを選ぶ。公式機能は制作品質・運用実績・契約の保証としない。アクセス不可・公開日不明の事項を事実に採用しない。
+
+認可済みPrivate日次観測の2026-12-26版は確認済み。AI検索・Discover専用指標は未取得で0扱いせず、実数・実検索語・非公開本文をPublicへ転記しない。公開根拠と両企画の独自表・相談適合性に基づく。検索量、順位、相談への因果は未測定。X・noteは停止継続、派生本文・キュー追加なし。
+
+### 担当・内部レビュー
+
+- 統括秘書: 本実行のメインアシスタント。初回重複確認、lock取得、担当への引き継ぎ、編集成果物と状態の整合。
+- 主担当: コンテンツ企画（メインアシスタント）；最小限補助: リサーチ、SEO（CTA・グロース観点を兼ねる）。独立リサーチ／SEO・編集長レビューは別エージェント2名。主担当が各レビュー結果を反映し、編集長・よっしーAI判断基準で最終確認（役割名は評価観点であり別常駐プロセスではない）。
+- 担当の参照: AGENTS、team-registerと各definitionPath、統括秘書ルーター・PDCA、よっしー意思決定基準、search-led-growth（固定main）。
+- レビュー対象: 固定main `5f03b2fb3dc12e8043ba8070e22c47ef6c78eb4c` と PLAN-20261228-001/002 初版の企画範囲。独立レビュー方式 `independent_agent_review`（一次情報・日付・対象版、検索意図、既存記事/未処理企画、CTA、非公開・権利・未検証主張）。最終編集は同一担当の別パス。
+- 修正点: 001は実在人物の再現・保証を避け、架空人物の横断判定と企業向けCTAへ限定。002は既存記事の理解度概論との競合を避け、納品前の安全な模擬試行・原因分類・再テストに限定。3件目（見積前修正範囲）は既存と重複のため除外。
+- よっしーAI基準: 両案 `recommend_with_conditions`。高付加価値受注前の合意・手戻り低減を支える再利用表。本人承認への変換なし。見積、追加契約、権利範囲、教育成果を断定しない。未解決は実需要・個別サービスとの受入範囲、独自性の維持、執筆時の最新公式情報・観測可能性。採否はオーナー判断。
+- Codex委任: モデルカタログでgpt-6.3-astra / ultraの選択肢を確認したが、Cloud既存作業照合の認証失敗のため委任不可。再認証や新規タスク追加なし。承認済みのGitHub経路と独立エージェントで続行。GPT-6.3 Astra Pro/Ultraで実行したとは扱わない。
+
+本人確認事項: 上記2企画の採否。企画承認までは原稿作成・HTML実装・公開・投稿・PRマージを行わない。
