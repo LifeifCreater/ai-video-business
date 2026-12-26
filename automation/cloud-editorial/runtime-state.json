@@ -1,7 +1,23 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-26T02:06:13.000+09:00",
+  "generatedAt": "2026-12-27T01:06:45.000+09:00",
   "runs": [
+    {
+      "runId": "weekly_planning:WEEK-2026-12-28",
+      "workflowType": "weekly_planning",
+      "sourceId": "WEEK-2026-12-28",
+      "startedAt": "2026-12-27T01:00:44.000+09:00",
+      "completedAt": "2026-12-27T01:06:45.000+09:00",
+      "status": "waiting_owner",
+      "result": "draft_pr_created",
+      "branch": "planning/weekly-2026-12-28",
+      "commitSha": "2d17b3645bdb794a3c664be71df1b6b05150a807",
+      "pullRequestNumber": 123,
+      "pullRequestUrl": "https://github.com/LifeifCreater/ai-video-business/pull/123",
+      "pullRequestState": "open",
+      "draft": true,
+      "errorCode": null
+    },
     {
       "runId": "nightly_production:PLAN-20261221-001",
       "workflowType": "nightly_production",
@@ -1576,22 +1592,6 @@
       "sourceId": null,
       "startedAt": "2026-09-30T01:57:17+09:00",
       "completedAt": "2026-09-30T01:58:35+09:00",
-      "status": "skipped",
-      "result": "no_target",
-      "branch": null,
-      "commitSha": null,
-      "pullRequestNumber": null,
-      "pullRequestUrl": null,
-      "pullRequestState": null,
-      "draft": null,
-      "errorCode": null
-    },
-    {
-      "runId": "approved_article_implementation:2026-09-29T03:58:42+09:00",
-      "workflowType": "approved_article_implementation",
-      "sourceId": null,
-      "startedAt": "2026-09-29T03:58:42+09:00",
-      "completedAt": "2026-09-29T03:59:32+09:00",
       "status": "skipped",
       "result": "no_target",
       "branch": null,
