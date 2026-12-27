@@ -58,6 +58,20 @@ def check_home(page,w,h,check):
  shortcut=page.locator('header .contact-shortcut')
  verify(shortcut.evaluate(HIT),'header contact inaccessible')
  verify(page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),'overflow after rotation')
+ # Canvas ink bounds check the rendered figures, not merely the CSS keyword.
+ figures=page.locator('.plans .amount b').evaluate_all("""els=>{
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ return els.map(e=>{
+  const s=getComputedStyle(e);ctx.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily;
+  const metrics=[...'0123456789'].map(d=>ctx.measureText(d));
+  const tops=metrics.map(m=>m.actualBoundingBoxAscent);
+  const bottoms=metrics.map(m=>m.actualBoundingBoxDescent);
+  return {text:e.textContent, topSpread:Math.max(...tops)-Math.min(...tops),
+  maxDescent:Math.max(...bottoms), size:parseFloat(s.fontSize), variant:s.fontVariantNumeric};
+ });
+ }""")
+ verify(len(figures)==3 and all(x['topSpread']<=max(3,x['size']*.08) and x['maxDescent']<=max(2,x['size']*.05) and 'lining-nums' in x['variant'] for x in figures),'price digits have uneven ink alignment',figures)
+
  verify(page.evaluate("""()=>{const main=document.querySelector('main'),footer=document.querySelector('footer');
   return document.documentElement.scrollHeight>innerHeight&&main.getBoundingClientRect().bottom<=footer.getBoundingClientRect().top+1;}"""),'footer overlaps reading area or no page scroll')
  menu=page.locator('#open-index')
