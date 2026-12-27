@@ -3,9 +3,9 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const index=fs.readFileSync('column.html','utf8');
 const release=JSON.parse(fs.readFileSync('writing/releases/columns-20261031.json','utf8'));
 function graphs(text){return [...text.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].flatMap(m=>{const x=JSON.parse(m[1]);return x['@graph']||[x];});}
-test('all 30 article links are in HTML and initially readable without JS',()=>{
+test('all 32 article links are in HTML and initially readable without JS',()=>{
  const cards=[...index.matchAll(/<a\b[^>]*class="article-card"[^>]*>/g)].map(m=>m[0]);
- assert.equal(cards.length,30);
+ assert.equal(cards.length,32);
  cards.forEach(c=>assert.doesNotMatch(c,/\bhidden\b/));
  assert.match(index,/id="column-search"/);assert.match(index,/id="column-category"/);
  assert.match(index,/id="column-all"/);assert.match(index,/data-column-controls hidden/);
@@ -117,5 +117,32 @@ test('celebration articles expose matching FAQs, individual quotes and the site 
   assert.ok(text.includes('href="/mv-portfolio.html#mv-3"'));
   assert.ok(text.includes('個別にお見積もり'));
   assert.doesNotMatch(text,/coconala\.com|(?:15|30|45)万円〜|data-inbox/);
+ }
+});
+
+test('December 27 worksheets have matching article metadata, unique links and one service CTA',()=>{
+ const sitemap=fs.readFileSync('sitemap.xml','utf8'), redirects=fs.readFileSync('_redirects','utf8');
+ for (const [stem,category,cta] of [['ai-video-character-consistency','materials','corporate-ai-video'],['training-video-acceptance-pilot','training','training-video']]) {
+  const file=stem+'.html', url='https://framepact.jp/'+file, text=fs.readFileSync(file,'utf8');
+  assert.equal(index.split('data-category="'+category+'" href="/'+file+'"').length,2);
+  assert.equal(sitemap.split('<loc>'+url+'</loc>').length,2);
+  const graph=graphs(text), article=graph.find(x=>x['@type']==='Article');
+  assert.equal(article.datePublished,'2026-12-27');
+  assert.equal(article.dateModified,article.datePublished);
+  assert.equal(article.mainEntityOfPage['@id'],url+'#webpage');
+  assert.equal(graph.find(x=>x['@type']==='WebPage').url,url);
+  assert.equal(graph.find(x=>x['@type']==='BreadcrumbList').itemListElement.at(-1).item,url);
+  assert.equal(article.headline,text.match(/<h1[^>]*>([^<]+)<\/h1>/)[1]);
+  assert.ok(text.includes('<link rel="canonical" href="'+url+'">'));
+  assert.ok(text.includes('<meta property="og:url" content="'+url+'">'));
+  assert.ok(text.includes('class="cta-button" href="/'+cta+'.html"'));
+  assert.equal((text.match(/class="cta-button"/g)||[]).length,1);
+  assert.match(text,/記入用）<\/caption>/);
+  assert.ok(text.includes('id="contact"'));
+  for(const alias of ['','/','/index.html'])assert.ok(redirects.split('\n').includes('/'+stem+alias+' /'+file+' 301'));
+  const ids=[...text.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(new Set(ids).size,ids.length);
+  for(const m of text.matchAll(/href="#([^"]+)"/g))assert.ok(ids.includes(m[1]),m[1]);
+  for(const m of text.matchAll(/href="\/([^"#?]+\.html)"/g))assert.ok(fs.existsSync(m[1]),m[1]);
  }
 });
