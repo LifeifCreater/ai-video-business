@@ -71,6 +71,27 @@ test('priority service pages have consistent canonical, social and structured me
   }
 });
 
+test('recruit page communicates a qualified AI-video starting price and material-light use case consistently', () => {
+  const html = read('recruit-video.html');
+  const title = firstMatch(html, /<title>([^<]+)<\/title>/, 'recruit title');
+  const description = meta(html, 'name', 'description');
+  assert.match(title, /採用動画制作.*撮影素材.*15万円〜（税抜）/u);
+  assert.match(description, /求人票や会社案内.*30秒以内15万円〜（税抜）/u);
+  assert.equal(meta(html, 'property', 'og:title'), title);
+  assert.equal(meta(html, 'name', 'twitter:title'), title);
+  assert.equal(meta(html, 'property', 'og:description'), description);
+  assert.equal(meta(html, 'name', 'twitter:description'), description);
+  assert.equal(firstMatch(html, /<link\s+rel="canonical"\s+href="([^"]+)"/, 'recruit canonical'), canonical('recruit-video.html'));
+  const hero = firstMatch(html, /<section class="page-hero">([\s\S]+?)<\/section>/, 'recruit hero');
+  assert.match(hero, /求人票・会社案内/);
+  assert.match(hero, /AI動画の料金目安：30秒以内15万円〜（税抜）。内容・素材に応じて個別にお見積もりします。/);
+  assert.match(hero, /href="\/recruitment-video-facts-materials-ai.html"/);
+  const data = JSON.parse(firstMatch(html, /<script type="application\/ld\+json">([\s\S]+?)<\/script>/, 'recruit schema'));
+  const page = data['@graph'].find(x => x['@type'] === 'WebPage');
+  assert.equal(page.name, title);
+  assert.equal(page.description, description);
+});
+
 test('updated service pages show only the approved price plans and correct conditions', () => {
   for (const page of primaryPages) {
     const html = read(page);
@@ -97,7 +118,7 @@ test('modified pages have fresh sitemap lastmod entries', () => {
     'ai-video-quote-generation-variants.html', 'corporate-pr-video-storyboard.html', 'what-is-ai-video-production.html'];
   for (const page of pages) {
     const url = page === 'index.html' ? 'https://framepact.jp/' : canonical(page);
-    const lastmod = page === 'mv-portfolio.html' ? '2026-12-16' : '2026-12-24';
+    const lastmod = page === 'mv-portfolio.html' ? '2026-12-16' : page === 'recruit-video.html' ? '2026-12-27' : '2026-12-24';
     assert.ok(sitemap.includes(`<loc>${url}</loc><lastmod>${lastmod}</lastmod>`), `${url}: sitemap lastmod`);
   }
 });
