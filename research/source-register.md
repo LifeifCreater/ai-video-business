@@ -44,6 +44,10 @@ AI動画リサーチで使用した情報源を、URL単位で重複なく管理
 | `SRC-0023` | https://helpx.adobe.com/premiere/mobile/add-audio/music-licensing-faq.html | Adobe | Music licensing FAQ | 公式ドキュメント | 2026-11-10更新 | 2026-11-18 | 2026-11-18 | A | 最新 | 有効 | `RES-20261118-001` | `SRC-0024`、`SRC-0025` | 媒体・再投稿・クライアント用途。2026-12-15再確認 |
 | `SRC-0024` | https://helpx.adobe.com/premiere/mobile/add-audio/personal-versus-commercial-music-use.html | Adobe | Personal versus commercial music use | 公式ドキュメント | 2026-11-10更新 | 2026-11-18 | 2026-11-18 | A | 最新 | 有効 | `RES-20261118-001` | `SRC-0023` | Adobeの説明として使用。個別の法的判断へ一般化しない |
 | `SRC-0025` | https://helpx.adobe.com/premiere/mobile/add-audio/popular-music-faq.html | Adobe | Popular Music FAQ | 公式ドキュメント | 2026-11-10更新 | 2026-11-18 | 2026-11-18 | A | 最新 | 有効 | `RES-20261118-001` | `SRC-0022`、`SRC-0023` | 地域・端末・利用条件。細かな仕様は公開前再確認 |
+| `SRC-0026` | https://blog.google/innovation-and-ai/models-and-research/google-labs/google-flow-nano-banana-3/ | Google Labs | Bringing Nano Banana 3 to Google Flow | 公式発表 | 2026-12-08 | 2026-12-27 | 2026-12-27 | A | 最新 | 有効 | `RES-20261227-001` |  | FlowのNano Banana 3による画像生成・編集で最大14枚の参照画像に対応。動画の人物一致精度とは別。 |
+| `SRC-0027` | https://docs.dev.runwayml.com/changelog/ | Runway Dev | Muse Video 2 reference videos and audio | 公式ドキュメント | 2026-12-21 | 2026-12-27 | 2026-12-27 | A | 最新 | 有効 | `RES-20261227-001` |  | Muse Video 2のtext-to-video APIで参照画像に加えて動画・音声も指定可能。全モデル・一般画面へ拡張しない。 |
+| `SRC-0028` | https://www.cdc.gov/training-development/php/qts/ | CDC | Quality Training Standards | 行政・団体・研究 | 2026-10-01 | 2026-12-27 | 2026-12-27 | A | 参考・過去情報 | 有効 | `RES-20261227-002` |  | 表示版の第6・7節。開発中の試行、対象者を代表する参加者、学習目標に対応した実演の観察。初出日は不明。 |
+| `SRC-0029` | https://www.cdc.gov/training-development/php/about/evaluate-training-measuring-effectiveness.html | CDC | Evaluate Training: Measuring Effectiveness | 行政・団体・研究 | 2024-10-28 | 2026-12-27 | 2026-12-27 | A | 参考・過去情報 | 有効 | `RES-20261227-002` |  | 研修中の学習と職場での応用を分けて評価。納品前の試写は業務成果を証明しない。 |
 
 ## 重複確認ログ
 

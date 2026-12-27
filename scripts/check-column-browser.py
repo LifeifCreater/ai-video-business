@@ -25,19 +25,19 @@ def main():
    browser=getattr(pw,args.engine).launch(**({'executable_path':args.executable} if args.executable else {}))
    for w,h in [(320,568),(390,664),(466,562),(669,760),(951,669),(1280,800)]:
     ctx=browser.new_context(viewport={'width':w,'height':h},has_touch=True);ctx.route('**/*',route);p=ctx.new_page();load(p)
-    cards=p.locator('.article-card');visible=p.locator('.article-card:not([hidden])');assert cards.count()==30;assert visible.count()==6
-    assert p.locator('.article-card time').first.get_attribute('datetime')=='2026-12-25'
-    assert cards.first.get_attribute('href')=='/wedding-movie.html'
+    cards=p.locator('.article-card');visible=p.locator('.article-card:not([hidden])');assert cards.count()==32;assert visible.count()==6
+    assert p.locator('.article-card time').first.get_attribute('datetime')=='2026-12-27'
+    assert cards.first.get_attribute('href')=='/ai-video-character-consistency.html'
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
     assert p.locator('a[href*="note.com"]').count()==0
     first=cards.first;first.scroll_into_view_if_needed();assert first.evaluate(responsive.HIT)
     height=first.bounding_box()['height'];assert w>600 or height<=240,(w,height)
     p.screenshot(path=str(output/f'column-compact-{w}x{h}.png'))
     p.locator('#column-next').click();assert visible.count()==12
-    p.locator('#column-all').click();assert visible.count()==30;assert not p.locator('[data-column-more]').is_visible()
+    p.locator('#column-all').click();assert visible.count()==32;assert not p.locator('[data-column-more]').is_visible()
     p.locator('#column-category').select_option('celebration');assert visible.count()==2
     assert [a.get_attribute('href') for a in visible.all()]==['/wedding-movie.html','/graduation-movie.html']
-    p.locator('#column-category').select_option('training');assert visible.count()==5
+    p.locator('#column-category').select_option('training');assert visible.count()==6
     p.locator('#column-search').fill('マニュアル');assert visible.count()>0
     p.locator('#column-search').fill('存在しない検索語999');assert visible.count()==0;assert p.locator('#column-empty').is_visible()
     p.locator('#column-reset').click();assert visible.count()==6;assert p.locator('#column-search').evaluate('e=>e===document.activeElement')
@@ -46,8 +46,8 @@ def main():
      p.reload(wait_until='load');assert p.locator('#column-search').input_value()=='音声';assert visible.count()==5
     p.locator('#column-reset').click();p.locator('#column-all').click()
     for a in cards.all():a.scroll_into_view_if_needed();assert a.evaluate(responsive.HIT)
-    stats.append({'width':w,'height':h,'firstCardHeight':height,'articles':30,'initialVisible':6});ctx.close()
-   ctx=browser.new_context(viewport={'width':390,'height':664},java_script_enabled=False);ctx.route('**/*',route);p=ctx.new_page();load(p);assert p.locator('.article-card:not([hidden])').count()==30;assert not p.locator('[data-column-controls]').is_visible();ctx.close()
+    stats.append({'width':w,'height':h,'firstCardHeight':height,'articles':32,'initialVisible':6});ctx.close()
+   ctx=browser.new_context(viewport={'width':390,'height':664},java_script_enabled=False);ctx.route('**/*',route);p=ctx.new_page();load(p);assert p.locator('.article-card:not([hidden])').count()==32;assert not p.locator('[data-column-controls]').is_visible();ctx.close()
    if not args.inline_fixture:
     # Only local assets are served. Opening the dialog must not navigate or submit a form.
     ctx=browser.new_context(viewport={'width':390,'height':664});ctx.route('**/*',route)
@@ -66,5 +66,5 @@ def main():
    browser.close()
  finally:server.shutdown();server.server_close()
  (output/'column-compact-results.json').write_text(json.dumps({'engine':args.engine,'fixture':args.inline_fixture,'results':stats,'success':True},ensure_ascii=False,indent=2))
- print('Column: compact cards, 6/12/30 pagination, filters, empty state, reset, URL restore and no-JS fallback passed.')
+ print('Column: compact cards, 6/12/32 pagination, filters, empty state, reset, URL restore and no-JS fallback passed.')
 if __name__=='__main__':main()
