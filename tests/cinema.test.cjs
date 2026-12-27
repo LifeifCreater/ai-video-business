@@ -121,3 +121,16 @@ test('conserve mobile data and suspend background video while viewing a dialog',
   assert.match(source,/prefers-reduced-motion/);
   assert.match(source,/saveData/);
 });
+
+test('pricing figures and numbered steps use lining digits with a lining-native font fallback',()=>{
+  const css=fs.readFileSync('framepact-cinema.css','utf8');
+  assert.match(css,/--font-numerals:"Times New Roman","Liberation Serif",Times,serif;/);
+  for(const selector of ['.amount b','.steps li::marker']){
+    const rule=css.slice(css.indexOf(selector+'{')).split('}')[0];
+    assert.ok(rule.includes('font-family:var(--font-numerals)'),selector);
+    assert.ok(rule.includes('font-variant-numeric:lining-nums tabular-nums'),selector);
+  }
+  assert.doesNotMatch(css,/font-family:\s*Georgia/);
+  assert.match(html,/framepact-cinema\.css\?v=20261227/);
+  assert.deepEqual([...html.matchAll(/<p class="amount"><b>(\d+)<\/b>万円〜<\/p>/g)].map(m=>m[1]),['15','30','45']);
+});

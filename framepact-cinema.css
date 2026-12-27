@@ -3,6 +3,8 @@
   --ink:#0b0c0e; --paper:#f5f3ed; --gold:#e7c98d; --muted:#b8b9bc;
   --rule:rgb(244 242 232 / 19%); --head:80px; --pad:6.4vw;
   --ease:cubic-bezier(.22,.7,.3,1);
+  /* Lining figures: Georgia has old-style digits on Apple devices, even without explicit onum. */
+  --font-numerals:"Times New Roman","Liberation Serif",Times,serif;
   background:var(--ink); color:var(--paper); scroll-padding-top:var(--head);
   font-family:"Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
   -webkit-font-smoothing:antialiased;
@@ -117,7 +119,7 @@ h3{font-size:clamp(19px,1.5vw,26px);line-height:1.55}
 .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,56px);margin-top:54px}
 .plans article{border-top:1px solid var(--gold);padding-top:25px}
 .amount{color:var(--gold);line-height:1.2;font-size:1.3rem;margin-block:16px}
-.amount b{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(52px,5vw,85px);margin-right:8px}
+.amount b{font-family:var(--font-numerals);font-variant-numeric:lining-nums tabular-nums;font-weight:400;font-size:clamp(52px,5vw,85px);margin-right:8px}
 .example,.scope dd,.steps p,.questions p,.memo p,.dialog-inner>p{color:var(--muted);margin-top:9px}
 .scope{margin-top:45px;border-block:1px solid var(--rule);padding:15px 0}
 .scope div{display:grid;grid-template-columns:12em 1fr;gap:12px;padding:10px 0}
@@ -125,7 +127,7 @@ h3{font-size:clamp(19px,1.5vw,26px);line-height:1.55}
 .scope dt{font-weight:700}
 .steps{list-style-position:inside;padding:0}
 .steps li{padding:24px 0;border-bottom:1px solid var(--rule)}
-.steps li::marker{color:var(--gold);font-size:1.25rem;font-family:Georgia,serif}
+.steps li::marker{color:var(--gold);font-size:1.25rem;font-family:var(--font-numerals);font-variant-numeric:lining-nums tabular-nums}
 .steps h3{display:inline;margin-left:10px}
 .human-body{align-items:center}
 .human figure{max-width:380px;justify-self:center}
