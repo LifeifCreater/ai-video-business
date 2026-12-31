@@ -213,6 +213,14 @@
   </script>
   <link rel="stylesheet" href="/framepact-responsive.css?v=20261031">
   <link rel="stylesheet" href="/framepact-cinema.css?v=20261227">
+  <style>
+    .new-year-link{display:flex;align-items:center;gap:clamp(10px,2vw,32px);padding-block:18px;border-bottom:1px solid var(--rule);font-size:clamp(14px,1.2vw,17px)}
+    .new-year-link time{color:var(--gold);font-size:.86em;letter-spacing:.07em}
+    .new-year-link svg{flex:none;color:var(--gold)}
+    .new-year-link svg:last-child{margin-left:auto}
+    .new-year-link:hover,.new-year-link:focus-visible{color:var(--gold)}
+    @media(max-width:400px){.new-year-link svg:first-child{width:26px}}
+  </style>
 <link rel="stylesheet" href="/framepact-contact.css?v=20261223">
 <script defer src="/framepact-contact.js?v=20261223"></script>
 </head>
@@ -261,6 +269,20 @@
       </div>
     </div>
   </section>
+
+  <aside class="shell" aria-label="お知らせ">
+    <a class="new-year-link" href="/new-year-2027.html">
+      <svg aria-hidden="true" width="36" height="26" viewBox="0 0 36 26">
+        <path fill="#e17450" d="M8 16a10 10 0 0 1 20 0Z"/>
+        <path stroke="currentColor" d="M0 18h36M7 22h22M13 25h10"/>
+      </svg>
+      <time datetime="2027-01-01">2027.01.01</time>
+      <span>新年のご挨拶</span>
+      <svg aria-hidden="true" width="29" height="16" viewBox="0 0 29 16" fill="none">
+        <path stroke="currentColor" d="M0 8h28l-7-7m7 7-7 7"/>
+      </svg>
+    </a>
+  </aside>
 
   <section class="works block" id="works" aria-labelledby="works-title">
     <div class="shell">

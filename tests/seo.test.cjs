@@ -114,11 +114,16 @@ test('priority pages link to the existing form and keep tracking as an outbound 
 
 test('modified pages have fresh sitemap lastmod entries', () => {
   const sitemap = read('sitemap.xml').replace(/<\/loc>\s*<lastmod>/g, '</loc><lastmod>');
-  const pages = ['index.html', ...primaryPages, 'recruit-video.html', 'ai-video-price.html', 'mv-portfolio.html',
+  const pages = ['index.html', 'new-year-2027.html', ...primaryPages, 'recruit-video.html', 'ai-video-price.html', 'mv-portfolio.html',
     'ai-video-quote-generation-variants.html', 'corporate-pr-video-storyboard.html', 'what-is-ai-video-production.html'];
   for (const page of pages) {
     const url = page === 'index.html' ? 'https://framepact.jp/' : canonical(page);
-    const lastmod = page === 'mv-portfolio.html' ? '2026-12-16' : page === 'recruit-video.html' ? '2026-12-27' : '2026-12-24';
+    const lastmod = {
+      'index.html': '2027-01-01',
+      'new-year-2027.html': '2027-01-01',
+      'mv-portfolio.html': '2026-12-16',
+      'recruit-video.html': '2026-12-27',
+    }[page] ?? '2026-12-24';
     assert.ok(sitemap.includes(`<loc>${url}</loc><lastmod>${lastmod}</lastmod>`), `${url}: sitemap lastmod`);
   }
 });
