@@ -130,10 +130,11 @@ try:
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, "horizontal overflow")
             # The opening makes the primary inquiry and existing service destinations explicit.
             expect(page.locator("#title-0 .eyebrow")).to_have_text("AI×動画制作")
-            assert "".join(page.locator("#title-0").inner_text().split()) == "AI×動画制作想いを形に。高品質な動画作成。"
+            assert "".join(page.locator("#title-0").inner_text().split()) == "AI×動画制作お客様に感動体験を。気持ちが伝わる動画制作"
             primary = page.locator("#opening .gold-button")
             inquiry(primary, min_height=44)
-            assert all(word in primary.inner_text() for word in ("無料", "相談"))
+            expect(primary).to_have_text("動画の費用と納期を相談する")
+            expect(page.locator("#contact .gold-button")).to_have_text("相談する")
             service_links = page.locator("#possibilities .service-list a[data-service]")
             assert service_links.evaluate_all("els => els.map(a => a.getAttribute('href'))") == list(SERVICES)
             expect(page.locator("main > section:is([inert],[hidden],[aria-hidden=true])")).to_have_count(0)
