@@ -48,7 +48,7 @@ class HomepageInquiryTests(unittest.TestCase):
         titles = p.select("title")
         self.assertEqual(len(titles), 1)
         title = titles[0]["text"]
-        self.assertIn("企業向けAI動画制作", title)
+        self.assertEqual(title, "AI動画制作の費用・納期と制作実績｜企業PR・研修・MV｜FRAMEPACT")
         for attr, key in [("property", "og:title"), ("name", "twitter:title")]:
             self.assertEqual(p.select("meta", **{attr: key})[0]["attrs"]["content"], title)
         description = p.select("meta", name="description")[0]["attrs"]["content"]
@@ -71,7 +71,7 @@ class HomepageInquiryTests(unittest.TestCase):
         self.assertEqual(primary[0]["attrs"]["href"], FORM)
         self.assertEqual(primary[0]["attrs"]["target"], "_blank")
         self.assertIn("noopener", primary[0]["attrs"]["rel"].split())
-        self.assertIn("制作・見積もりを無料相談する", primary[0]["text"])
+        self.assertEqual(primary[0]["text"], "動画の費用と納期を相談する")
         self.assertIn("別タブ", primary[0]["attrs"]["aria-label"])
         self.assertTrue(any(n["attrs"].get("href") == "#price" for n in links))
         price = self.page.select("section", id="price")[0]
@@ -92,7 +92,7 @@ class HomepageInquiryTests(unittest.TestCase):
             self.assertNotEqual(n["attrs"].get("aria-hidden"), "true")
             self.assertEqual(len(p.select(id=n["attrs"]["aria-labelledby"])), 1)
         self.assertEqual(len(p.select("h1")), 1)
-        self.assertEqual(p.select("h1")[0]["text"], "AI×動画制作想いを形に。高品質な動画作成。")
+        self.assertEqual(p.select("h1")[0]["text"], "AI×動画制作お客様に感動体験を。気持ちが伝わる動画制作")
         self.assertTrue(p.select("a", href="#works"))
         self.assertEqual({n["attrs"]["data-service"] for n in p.nodes if "data-service" in n["attrs"]}, set("012345"))
         self.assertTrue(p.select("button", **{"data-work": "0"}))
@@ -103,6 +103,16 @@ class HomepageInquiryTests(unittest.TestCase):
         for label in ["用途", "希望納期", "ご予算", "分かる範囲"]:
             self.assertIn(label, contact["text"])
         self.assertFalse(self.page.select("form"))
+        self.assertIn("相談する", contact["text"])
+        cards = self.page.select("a", **{"data-cta-location": "homepage_card"})
+        self.assertEqual(len(cards), 6)
+        for card in cards:
+            self.assertEqual(card["attrs"]["href"], FORM)
+            self.assertEqual(card["text"], "この作品に近い動画の見積もりを相談する")
+            self.assertIn(card["text"], card["attrs"]["aria-label"])
+        faq = self.page.select("section", id="faq")[0]
+        self.assertIn("30秒以内のシンプルプランは税抜15万円から。納期は通常3〜4週間で、内容や確認日程によって変わります。", faq["text"])
+        self.assertTrue(any(("section", "faq") in n["parents"] for n in self.page.select("a", href="#price")))
         analytics_scripts = [n["attrs"].get("src", "") for n in self.page.select("script")
                              if n["attrs"].get("src", "").split("?", 1)[0] == "/framepact-analytics.js"]
         self.assertEqual(len(analytics_scripts), 1)
