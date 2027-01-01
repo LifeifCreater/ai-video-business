@@ -129,7 +129,8 @@ try:
             assert page.evaluate("window.dataLayer.length") == 0
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, "horizontal overflow")
             # The opening makes the primary inquiry and existing service destinations explicit.
-            assert "企業向けAI動画制作" in "".join(page.locator("#title-0").inner_text().split())
+            expect(page.locator("#title-0 .eyebrow")).to_have_text("AI×動画制作")
+            assert "".join(page.locator("#title-0").inner_text().split()) == "AI×動画制作想いを形に。高品質な動画作成。"
             primary = page.locator("#opening .gold-button")
             inquiry(primary, min_height=44)
             assert all(word in primary.inner_text() for word in ("無料", "相談"))
