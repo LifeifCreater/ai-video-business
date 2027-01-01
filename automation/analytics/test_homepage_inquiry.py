@@ -92,7 +92,7 @@ class HomepageInquiryTests(unittest.TestCase):
             self.assertNotEqual(n["attrs"].get("aria-hidden"), "true")
             self.assertEqual(len(p.select(id=n["attrs"]["aria-labelledby"])), 1)
         self.assertEqual(len(p.select("h1")), 1)
-        self.assertEqual(p.select("h1")[0]["text"], "企業向けAI動画制作撮れない景色を、伝わる映像に。")
+        self.assertEqual(p.select("h1")[0]["text"], "AI×動画制作想いを形に。高品質な動画作成。")
         self.assertTrue(p.select("a", href="#works"))
         self.assertEqual({n["attrs"]["data-service"] for n in p.nodes if "data-service" in n["attrs"]}, set("012345"))
         self.assertTrue(p.select("button", **{"data-work": "0"}))
