@@ -59,17 +59,7 @@ def main():
      p=ctx.new_page();url=base+'/'+stem+'.html';p.goto(url,wait_until='load')
      assert not p.locator('#fp-inquiry iframe').count()
      if stem=='ai-video-generator-comparison':
-      costs=p.locator('#estimate output b')
-      initial=['約126円','約227円','約405円','約1,365円','約135円']
-      assert costs.all_text_contents()==initial
-      p.locator('#count-hailuo').select_option('4')
-      p.locator('#fx').fill('160')
-      assert costs.first.text_content()=='約179円'
-      assert p.locator('#estimate output small').first.text_content()=='$1.12'
-      p.locator('#fx').fill('')
-      assert p.locator('#invalid-fx').is_visible() and costs.first.text_content()=='—'
-      p.locator('#reset-cost').click()
-      assert costs.all_text_contents()==initial
+      assert not p.locator('#estimate, a[href*="ai-video-cost-simulator"]').count()
       assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
      cta=p.locator('.consultation .cta-button');href=cta.get_attribute('href')
      assert cta.get_attribute('aria-haspopup')=='dialog'
@@ -78,6 +68,19 @@ def main():
      assert dialog.locator('iframe').get_attribute('src')==href+'?embedded=true'
      dialog.locator('.fp-x').click(timeout=5000);assert not dialog.is_visible()
      p.close()
+    p=ctx.new_page();p.goto(base+'/ai-video-cost-simulator.html',wait_until='load')
+    costs=p.locator('#estimate output b')
+    initial=['約126円','約227円','約405円','約1,365円','約135円']
+    assert costs.all_text_contents()==initial
+    p.locator('#count-hailuo').select_option('4')
+    p.locator('#fx').fill('160')
+    assert costs.first.text_content()=='約179円'
+    assert p.locator('#estimate output small').first.text_content()=='$1.12'
+    p.locator('#fx').fill('')
+    assert p.locator('#invalid-fx').is_visible() and costs.first.text_content()=='—'
+    p.locator('#reset-cost').click()
+    assert costs.all_text_contents()==initial
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
     ctx.close()
     print('Wedding, graduation and AI video lab inquiry dialogs opened locally. No forms submitted.')
    browser.close()
