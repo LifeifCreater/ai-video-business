@@ -775,6 +775,23 @@
       "errorSummary": null,
       "retryCount": 0,
       "lastUpdatedAt": "2026-12-27T09:39:32+09:00"
+    },
+    {
+      "jobId": "WEEKLY-PLANNING-WEEK-2027-01-04",
+      "workflowType": "weekly_planning",
+      "sourceId": "WEEK-2027-01-04",
+      "status": "waiting_owner",
+      "scheduledFor": "2027-01-03T01:00:00+09:00",
+      "startedAt": "2027-01-03T01:04:10+09:00",
+      "completedAt": null,
+      "branch": "planning/weekly-2027-01-04",
+      "commitSha": "03fb0d2b48a737be94eefa7c737aa0e58c556456",
+      "pullRequestUrl": "https://github.com/LifeifCreater/ai-video-business/pull/133",
+      "approvalRequired": "planning_owner_approval",
+      "errorCode": null,
+      "errorSummary": null,
+      "retryCount": 0,
+      "lastUpdatedAt": "2027-01-03T01:04:10+09:00"
     }
   ]
 }
