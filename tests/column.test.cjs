@@ -160,3 +160,19 @@ test('AI video lab comparison has one index entry, matching metadata and canonic
  const redirects=fs.readFileSync('_redirects','utf8').split('\n');
  for(const alias of ['','/','/index.html'])assert.ok(redirects.includes('/'+stem+alias+' /'+file+' 301'));
 });
+
+test('client-facing comparison and its listing stay separate from the self-service calculator',()=>{
+ const comparison=fs.readFileSync('ai-video-generator-comparison.html','utf8');
+ const card=index.match(/<a\b[^>]*href="\/ai-video-generator-comparison\.html"[^>]*>[\s\S]*?<\/a>/)[0];
+ for(const content of [comparison,card]){
+  assert.doesNotMatch(content,/シミュレータ|試算|秒単価|(?:1秒|1回)(?:あたり|当たり)の(?:単価|料金|費用)|[$＄¥￥]\s*\d|\d\s*(?:ドル|円)|data-price=|id="estimate"/);
+ }
+ const tool='ai-video-cost-simulator';
+ for(const content of [comparison,index,fs.readFileSync('sitemap.xml','utf8')]){
+  assert.ok(!content.includes(tool));
+ }
+ const calculator=fs.readFileSync(tool+'.html','utf8');
+ assert.match(calculator,/<meta name="robots" content="noindex\b/);
+ assert.match(calculator,/id="estimate"/);
+ assert.equal((calculator.match(/class="price-row"/g)||[]).length,5);
+});

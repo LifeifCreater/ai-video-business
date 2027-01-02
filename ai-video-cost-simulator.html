@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, nosnippet">
+<title>動画生成AIの利用料シミュレーター｜自分で制作する方向け</title>
+<meta name="description" content="自分で制作する方向けに、falのAPI利用料の目安をモデル別に計算できます。">
+<link rel="canonical" href="https://framepact.jp/ai-video-cost-simulator.html">
+<link rel="icon" type="image/png" href="/images/favicon-32.png">
+<style>
+:root{--ink:#171714;--black:#10100f;--paper:#f7f6f2;--line:#dfdfd8;--muted:#63635f;--gold:#fdc44b;--bronze:#795215}
+*{box-sizing:border-box}
+html{scroll-padding-top:26px}
+body{margin:0;color:var(--ink);font:1rem/1.95 -apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Yu Gothic",Meiryo,sans-serif}
+a{color:inherit;text-underline-offset:.23em;text-decoration-thickness:1px}
+a:hover{color:var(--bronze)}
+:focus-visible{outline:3px solid #be8215;outline-offset:3px}
+p,figure,dl,dd,h1,h2,h3{margin:0}
+h1,h2,h3{line-height:1.45;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(1.35rem,2.12vw,1.82rem);margin-bottom:20px}
+
+.wrap{width:min(880px,100%);margin:auto;padding:0 clamp(16px,4vw,36px)}
+main.wrap{padding-block:38px 60px}
+.site-header{background:var(--black);color:white}
+.header-inner,.settings,.estimate-title{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px 20px}
+.header-inner{min-height:62px}
+.site-header a{text-decoration:none}
+.site-header a:hover{color:var(--gold)}
+.brand{font-weight:800;letter-spacing:.13em}
+.nav{font-size:.8rem}
+.skip{position:absolute;top:-100px;left:16px;background:var(--gold);padding:10px;z-index:999}
+.skip:focus{top:10px}
+.eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.08em;color:var(--bronze)}
+h1{font-size:clamp(1.4rem,4.7vw,2.2rem);margin-block:10px 14px}
+.sources{font-size:.9rem;color:var(--muted)}
+.sources a{color:var(--bronze)}
+.estimate{margin:24px 0;background:#191917;color:#fff;border-radius:12px;padding:clamp(18px,3.4vw,32px);font-variant-numeric:tabular-nums}
+.estimate-title{margin-bottom:18px}
+.estimate h2{margin:0;font-size:1.24rem}
+.estimate-title span,.hint,.price-head,.price-row small{font-size:.8rem;color:#c5c5bd;line-height:1.65}
+.estimate label{font-size:.9rem}
+.estimate input,.estimate button,.estimate select{min-height:44px;color:white;font:inherit;font-size:1rem;background:#292926;border:1px solid #777770;border-radius:6px;padding:5px 9px;cursor:pointer}
+.estimate :focus-visible{outline-color:var(--gold)}
+.estimate input{width:5.3rem;text-align:center;cursor:text}
+.estimate button{font-size:.82rem;padding:7px 12px}
+.estimate button:hover,.estimate select:hover{border-color:var(--gold)}
+.estimate [hidden]{display:none}
+.estimate .hint{margin:14px 0 2px}
+.estimate #invalid-fx{color:var(--gold)}
+.price-head,.price-row{display:grid;grid-template-columns:2fr 1fr 1fr 1.2fr;align-items:center;gap:10px}
+.price-head{padding-block:12px 8px}
+.price-head span:last-child,.price-row output{text-align:right}
+.price-row{border-top:1px solid #41413c;padding:15px 0;line-height:1.5}
+.price-row:last-of-type{border-bottom:1px solid #41413c}
+.price-row b,.price-row small{display:block}
+.price-row b{font-size:.97rem}
+.price-row output b{font-size:1.22rem;color:var(--gold)}
+.price-row .unit{font-size:.93rem}
+.price-row .unit:before{content:"6秒 × 1回　";display:none}
+.price-row select{width:100%;max-width:5.4rem;padding-inline:6px;background:#fff;color:#191917;color-scheme:light}
+.sources{margin:22px 0;border:1px solid var(--line);border-radius:8px;padding:0 18px}
+.sources summary{cursor:pointer;font-weight:700;color:var(--ink);padding:14px 0}
+.sources ul{padding-left:1.3em}
+.sources li+li{margin-top:9px}
+.sources p:last-child{padding-bottom:18px}
+
+@media(max-width:760px){
+  .price-head{display:none}
+  .price-row{grid-template-columns:1fr auto;gap:6px 14px}
+  .price-row .unit{grid-area:2/1;color:#d8d8d1;font-size:.85rem}
+  .price-row .unit:before{display:inline}
+  .price-row output{grid-area:2/2}
+  .price-row label{justify-self:end}
+  .price-head+.price-row{margin-top:18px}
+}
+@media(max-width:480px){
+  .estimate-title span{display:none}
+  .settings{gap:10px}
+  .price-row .unit:before{content:"1回 "}
+}
+@media print{.estimate,.site-header{background:white;color:black}.estimate *{color:inherit!important}.settings button,.nav,.skip{display:none}.price-row{break-inside:avoid}}
+</style>
+<link rel="stylesheet" href="/framepact-responsive.css?v=20261031">
+</head>
+<body>
+<a class="skip" href="#main-content">本文へ移動</a>
+<header class="site-header"><div class="wrap header-inner"><a class="brand" href="/" aria-label="FRAMEPACT トップへ">FRAMEPACT</a><nav class="nav" aria-label="主要ナビゲーション"><a href="/column.html">お役立ち記事</a></nav></div></header>
+<main class="wrap" id="main-content">
+  <p class="eyebrow">自分で制作する方へ</p>
+  <h1>動画生成AIの利用料シミュレーター</h1>
+  <p>falのAPIを使って自分で動画を作る場合の試算です。計算対象はツールの利用料のみで、企画・編集・修正などを含む映像制作の見積もりには使えません。</p>
+    <div class="estimate" id="estimate">
+      <div class="estimate-title"><h2>6秒の動画を生成する場合</h2><span>falのAPI料金から試算</span></div>
+      <div class="settings" hidden>
+        <label for="fx">1ドル ＝ <input id="fx" type="number" inputmode="decimal" min="1" max="999" step="any" value="150" aria-describedby="fx-help"> 円</label>
+        <button type="button" id="reset-cost">初期値に戻す</button>
+      </div>
+      <p class="hint" id="fx-help" hidden>為替の初期値は仮のレートです。初回を含めた生成回数を、モデルごとに変更できます。</p>
+      <p class="hint" id="invalid-fx" hidden role="alert">1〜999円の範囲で入力すると、円換算を表示します。</p>
+      <noscript><p class="hint">1ドル150円と仮定した、各3回生成の試算です。</p></noscript>
+      <div class="price-head" aria-hidden="true"><span>モデル・条件</span><span>6秒 × 1回</span><span>生成回数</span><span>生成費の合計</span></div>
+      <div class="price-row" data-price="0.28">
+        <div><b>Hailuo 2.3</b><small>Standard・768p</small></div>
+        <span class="unit">$0.28</span>
+        <label hidden data-enhance><select id="count-hailuo" aria-label="Hailuo 2.3の生成回数"></select></label><span class="fallback">3回</span>
+        <output for="count-hailuo fx" aria-label="Hailuo 2.3の生成費"><b>約126円</b><small>$0.84</small></output>
+      </div>
+      <div class="price-row" data-price="0.504">
+        <div><b>Kling 3.0</b><small>Standard・音なし</small></div>
+        <span class="unit">$0.504</span>
+        <label hidden data-enhance><select id="count-kling" aria-label="Kling 3.0の生成回数"></select></label><span class="fallback">3回</span>
+        <output for="count-kling fx" aria-label="Kling 3.0の生成費"><b>約227円</b><small>$1.512</small></output>
+      </div>
+      <div class="price-row" data-price="0.90">
+        <div><b>Veo 3.1 Fast</b><small>720p・音あり</small></div>
+        <span class="unit">$0.90</span>
+        <label hidden data-enhance><select id="count-veo" aria-label="Veo 3.1 Fastの生成回数"></select></label><span class="fallback">3回</span>
+        <output for="count-veo fx" aria-label="Veo 3.1 Fastの生成費"><b>約405円</b><small>$2.70</small></output>
+      </div>
+      <div class="price-row" data-price="3.03264">
+        <div><b>Seedance 2.6</b><small>720p・音あり・概算</small></div>
+        <span class="unit">$3.033</span>
+        <label hidden data-enhance><select id="count-seedance" aria-label="Seedance 2.6の生成回数"></select></label><span class="fallback">3回</span>
+        <output for="count-seedance fx" aria-label="Seedance 2.6の生成費"><b>約1,365円</b><small>$9.098</small></output>
+      </div>
+      <div class="price-row" data-price="0.30">
+        <div><b>HeyGen Avatar 6</b><small>Turbo・1080p</small></div>
+        <span class="unit">$0.30</span>
+        <label hidden data-enhance><select id="count-heygen" aria-label="HeyGen Avatar 6の生成回数"></select></label><span class="fallback">3回</span>
+        <output for="count-heygen fx" aria-label="HeyGen Avatar 6の生成費"><b>約135円</b><small>$0.90</small></output>
+      </div>
+      <p class="hint">同じ秒数でも、入力素材・画質・音の条件が違います。HeyGenのみ人物写真と6秒の音声を使い、ほかの4つは文章から生成します。</p>
+    </div>
+    <p>たとえばHailuoで4回試すと1.12ドル。音付きのVeoを1回で採用できれば0.90ドルです。これは<strong>回数によって費用が逆転する例</strong>です。回数は仮定で、各モデルの成功率は測定していません。</p>
+    <details class="sources" id="sources">
+      <summary>料金の出典と計算方法を見る</summary>
+      <p>2027年1月2日に確認した、動画生成サービスをまとめて利用できるfalのAPI従量料金です。製品の月額プランや各社の直販料金とは異なる場合があります。モデル名を押すと、提供元の料金と仕様を確認できます。</p>
+      <ul>
+        <li><a href="https://fal.ai/models/fal-ai/minimax/hailuo-2.3/standard/text-to-video/api">Hailuo 2.3 Standard</a>　768pで6秒あたり0.28ドル。10秒は0.56ドルです。</li>
+        <li><a href="https://fal.ai/models/fal-ai/kling-video/v3/standard/text-to-video/api">Kling 3.0 Standard</a>　音なしで1秒0.084ドル。声を指定せず音を付けると1秒0.126ドルです。</li>
+        <li><a href="https://fal.ai/models/fal-ai/veo3.1/fast/api">Veo 3.1 Fast</a>　720p・1080pで音ありは1秒0.15ドル、音なしは0.10ドル。選べる長さは4・6・8秒です。</li>
+        <li><a href="https://fal.ai/models/bytedance/seedance-2.6/text-to-video/api">Seedance 2.6</a>　720pは1,000トークンあたり0.0234ドル。トークンは映像の大きさと長さに応じた課金単位です。横1,280 × 縦720 × 6秒 × 24 ÷ 1,024 ＝ 約129,600トークンと仮定し、1回約3.03264ドルで計算しています。音の有無で単価は変わりません。</li>
+        <li><a href="https://fal.ai/models/heygen/avatar-6/turbo/image-to-video/api">HeyGen Avatar 6 Turbo</a>　1080pで1秒0.05ドル。写真や読み上げ音声を用意する費用は含みません。</li>
+      </ul>
+      <p>丸める前の6秒分の料金に回数をかけ、円換算は1円単位に四捨五入しています。価格は変更される場合があります。利用前に最新の料金をご確認ください。</p>
+    </details>
+</main>
+<script>
+(() => {
+  'use strict';
+  const box = document.getElementById('estimate');
+  const fx = box.querySelector('#fx');
+  const rows = Array.from(box.querySelectorAll('.price-row'));
+  const yen = new Intl.NumberFormat('ja-JP', {maximumFractionDigits:0});
+  const usd = new Intl.NumberFormat('en-US', {minimumFractionDigits:2, maximumFractionDigits:3});
+  function calculate() {
+    const rate = fx.valueAsNumber;
+    const valid = Number.isFinite(rate) && fx.validity.valid;
+    fx.setAttribute('aria-invalid', String(!valid));
+    box.querySelector('#invalid-fx').hidden = valid;
+    for (const row of rows) {
+      const total = Number(row.dataset.price) * Number(row.querySelector('select').value);
+      row.querySelector('output b').textContent = valid ? '約' + yen.format(total * rate) + '円' : '—';
+      row.querySelector('output small').textContent = '$' + usd.format(total);
+    }
+  }
+  for (const row of rows) {
+    const times = row.querySelector('select');
+    for (let i = 1; i <= 20; i++) times.add(new Option(i + '回', String(i), i === 3, i === 3));
+    times.addEventListener('change', calculate);
+  }
+  fx.addEventListener('input', calculate);
+  box.querySelector('#reset-cost').addEventListener('click', () => {
+    fx.value = fx.defaultValue;
+    for (const row of rows) row.querySelector('select').value = '3';
+    calculate();
+  });
+  calculate();
+  for (const el of box.querySelectorAll('[data-enhance],.settings,#fx-help')) el.hidden = false;
+  for (const el of box.querySelectorAll('.fallback')) el.hidden = true;
+})();
+</script>
+</body>
+</html>
