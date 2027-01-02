@@ -785,7 +785,7 @@
       "startedAt": "2027-01-03T01:04:10+09:00",
       "completedAt": null,
       "branch": "planning/weekly-2027-01-04",
-      "commitSha": "03fb0d2b48a737be94eefa7c737aa0e58c556456",
+      "commitSha": "3e95b1f5195156ae3e415b6fb98669ad176fbb2b",
       "pullRequestUrl": "https://github.com/LifeifCreater/ai-video-business/pull/133",
       "approvalRequired": "planning_owner_approval",
       "errorCode": null,
